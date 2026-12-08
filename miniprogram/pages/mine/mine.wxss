@@ -1,0 +1,91 @@
+.page {
+  min-height: 100vh;
+  background: #fbf6ec;
+  padding: 20rpx 0 60rpx;
+  box-sizing: border-box;
+}
+
+/* 头像 + 昵称 */
+.hero {
+  display: flex; align-items: center;
+  padding: 24rpx 40rpx 30rpx;
+}
+.ava-btn {
+  position: relative; width: 132rpx; height: 132rpx;
+  border-radius: 50%; background: #f3e8d4;
+  border: 3rpx dashed #dcc9a8;
+  display: flex; align-items: center; justify-content: center;
+  overflow: visible;
+}
+.ava-btn::after { border: none; }
+.ava { width: 132rpx; height: 132rpx; border-radius: 50%; }
+.ava-empty { font-size: 56rpx; color: #b99a6b; line-height: 1; }
+.ava-badge {
+  position: absolute; right: -4rpx; bottom: -4rpx;
+  width: 44rpx; height: 44rpx; line-height: 44rpx; text-align: center;
+  font-size: 20rpx; color: #fff; background: #c62828;
+  border-radius: 50%; border: 4rpx solid #fbf6ec;
+}
+.hero-r { flex: 1; margin-left: 26rpx; min-width: 0; }
+.nick {
+  font-size: 40rpx; font-weight: 700; color: #2a1a12;
+  height: 56rpx; line-height: 56rpx;
+}
+.nick-ph { color: #8d7355; font-weight: 600; }
+.hero-tip { margin-top: 8rpx; font-size: 22rpx; color: #a8886a; }
+
+/* 卡片 */
+.card {
+  margin: 0 30rpx 24rpx;
+  background: #fff;
+  border-radius: 28rpx;
+  box-shadow: 0 6rpx 24rpx rgba(140, 100, 60, .08);
+}
+
+/* 我的树 */
+.tree-card { display: flex; padding: 24rpx; }
+.thumb {
+  width: 180rpx; height: 200rpx; flex-shrink: 0;
+  border-radius: 20rpx; overflow: hidden;
+  background: linear-gradient(180deg, #6d1a14, #c1502a);
+  display: flex; align-items: center; justify-content: center;
+}
+.thumb-img { width: 100%; height: 100%; }
+.thumb-emoji { font-size: 96rpx; line-height: 1; }
+.tree-body { flex: 1; margin-left: 22rpx; min-width: 0; }
+.tag {
+  display: inline-block; padding: 4rpx 16rpx;
+  font-size: 20rpx; color: #8a5a12;
+  background: #fdf0cf; border-radius: 8rpx;
+}
+.tree-title { margin-top: 12rpx; font-size: 36rpx; font-weight: 700; color: #2a1a12; }
+.tree-sub { margin-top: 8rpx; font-size: 22rpx; color: #9a8062; line-height: 1.5; }
+.tree-btn {
+  margin-top: 18rpx; height: 76rpx; line-height: 76rpx;
+  background: #c62828; color: #fff;
+  font-size: 28rpx; font-weight: 600; border-radius: 99rpx;
+}
+.tree-btn::after { border: none; }
+
+/* 广告 */
+.ad-native { margin: 0 30rpx 24rpx; border-radius: 28rpx; overflow: hidden; }
+
+/* 列表 */
+.list { padding: 4rpx 24rpx; }
+.row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 26rpx 4rpx;
+  border-bottom: 2rpx solid #f7efe2;
+}
+.row:last-child { border-bottom: none; }
+.row-l { flex: 1; min-width: 0; padding-right: 18rpx; }
+.row-t { display: block; font-size: 30rpx; font-weight: 600; color: #2a1a12; }
+.row-s { display: block; margin-top: 6rpx; font-size: 22rpx; color: #a8886a; }
+.soon {
+  flex-shrink: 0; padding: 6rpx 16rpx;
+  font-size: 20rpx; color: #b08a63;
+  background: #f7efe2; border-radius: 99rpx;
+}
+
+.footer { margin-top: 30rpx; text-align: center; font-size: 20rpx; color: #b7a08a; }
+.ver { margin-top: 10rpx; text-align: center; font-size: 20rpx; color: #cbb9a4; }

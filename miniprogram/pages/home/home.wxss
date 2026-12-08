@@ -6,7 +6,18 @@
 }
 
 /* 顶部 */
-.top { padding: 30rpx 40rpx 10rpx; text-align: center; }
+.top { position: relative; padding: 30rpx 40rpx 10rpx; text-align: center; }
+.mine-entry {
+  position: absolute; right: 28rpx; top: 22rpx;
+  display: flex; align-items: center;
+  padding: 8rpx 18rpx 8rpx 8rpx;
+  background: rgba(0, 0, 0, .22);
+  border: 2rpx solid rgba(255, 214, 160, .25);
+  border-radius: 99rpx;
+}
+.me-ava { width: 44rpx; height: 44rpx; border-radius: 50%; }
+.me-ico { width: 44rpx; height: 44rpx; line-height: 44rpx; text-align: center; font-size: 26rpx; }
+.me-t { margin-left: 8rpx; font-size: 22rpx; color: #ffe9c9; }
 .brand { font-size: 22rpx; letter-spacing: 8rpx; color: rgba(255, 226, 190, .55); }
 .owner {
   margin-top: 14rpx; font-size: 46rpx; font-weight: 700; color: #ffe9c9;

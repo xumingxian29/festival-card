@@ -2,6 +2,11 @@
 
   <!-- 顶部：树名 + 开树倒计时 -->
   <view class="top">
+    <view class="mine-entry" catchtap="goMine">
+      <image class="me-ava" wx:if="{{avatar}}" src="{{avatar}}" mode="aspectFill" />
+      <view class="me-ico" wx:else>👤</view>
+      <text class="me-t">我的</text>
+    </view>
     <view class="brand">新 春 挂 福 树</view>
     <view class="owner" catchtap="editName">{{ownerName || '我'}}的树 <text class="edit">✎</text></view>
     <view class="chip">{{openLabel}}{{open ? ' · 已开树' : ' · ' + cdText}}</view>

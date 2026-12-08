@@ -1,0 +1,71 @@
+<view class="page">
+
+  <!-- 头像 + 昵称 -->
+  <view class="hero">
+    <button class="ava-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+      <image class="ava" wx:if="{{avatar}}" src="{{avatar}}" mode="aspectFill" />
+      <view class="ava-empty" wx:else>+</view>
+      <view class="ava-badge">换</view>
+    </button>
+    <view class="hero-r">
+      <input class="nick" type="nickname" value="{{nick}}" placeholder="设个头像和昵称"
+        placeholder-class="nick-ph" maxlength="12" bindinput="onNickInput" bindblur="onNickBlur" />
+      <view class="hero-tip">朋友才认得出是你</view>
+    </view>
+  </view>
+
+  <!-- 我的树 -->
+  <view class="card tree-card">
+    <view class="thumb">
+      <image class="thumb-img" wx:if="{{tree.useTree}}" src="{{tree.treeImg}}" mode="aspectFill" />
+      <view class="thumb-emoji" wx:else>🌳</view>
+    </view>
+    <view class="tree-body">
+      <view class="tag">我的新春树</view>
+      <view class="tree-title">{{tree.count ? '已挂 ' + tree.count + ' 个挂饰' : '还没有种'}}</view>
+      <view class="tree-sub">{{tree.count ? '挂着大家的祝福 · ' + tree.cdText : '朋友来挂祝福，除夕 20:00 一起拆开'}}</view>
+      <button class="tree-btn" bindtap="goHome">{{tree.count ? '去看看我的树' : '种一棵我的新春树'}}</button>
+    </view>
+  </view>
+
+  <!-- 广告位（原生模板，未配置则不渲染） -->
+  <ad-custom wx:if="{{adNative}}" unit-id="{{adNative}}" class="ad-native"></ad-custom>
+
+  <!-- 功能列表 -->
+  <view class="card list">
+    <view class="row">
+      <view class="row-l">
+        <text class="row-t">新留言提醒</text>
+        <text class="row-s">{{notifyOn ? '已开启' : '有人挂祝福时提醒你'}}</text>
+      </view>
+      <switch checked="{{notifyOn}}" color="#c62828" bindchange="toggleNotify" />
+    </view>
+
+    <view class="row" bindtap="tapHat">
+      <view class="row-l">
+        <text class="row-t">给头像戴顶新春帽</text>
+        <text class="row-s">福字帽 · 醒狮帽，换头像专用</text>
+      </view>
+      <view class="soon">即将上线</view>
+    </view>
+
+    <view class="row" bindtap="tapGroup">
+      <view class="row-l">
+        <text class="row-t">群树 / 共创树</text>
+        <text class="row-s">和同学一起挂同一棵树</text>
+      </view>
+      <view class="soon">即将上线</view>
+    </view>
+
+    <view class="row" bindtap="copyPlan">
+      <view class="row-l">
+        <text class="row-t">树号</text>
+        <text class="row-s">输入 6 位树号直达朋友的树</text>
+      </view>
+      <view class="soon">待上线</view>
+    </view>
+  </view>
+
+  <view class="footer">资料只存在你的手机本地 · 不上传服务器</view>
+  <view class="ver">新春挂福树 v1.0.0 · 我的</view>
+</view>

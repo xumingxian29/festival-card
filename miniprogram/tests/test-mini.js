@@ -11,11 +11,19 @@ function ok(cond, msg) {
 
 /* ---------- wx 桩 ---------- */
 const store = {};
+let savedAvatarCall = 0;
 global.wx = {
   getStorageSync: k => (k in store ? JSON.parse(JSON.stringify(store[k])) : ''),
   setStorageSync: (k, v) => { store[k] = JSON.parse(JSON.stringify(v)); },
   vibrateShort: () => {},
   showToast: () => {},
+  env: { USER_DATA_PATH: 'wxfile://usr' },
+  getFileSystemManager: () => ({
+    saveFile(opts) {
+      savedAvatarCall++;
+      opts.success && opts.success({ savedFilePath: opts.filePath });
+    }
+  }),
   createInterstitialAd: undefined,
   createRewardedVideoAd: undefined
 };
@@ -174,7 +182,8 @@ console.log('\n== 10. 页面文件一致性 ==');
   const need = ['app.js', 'app.json', 'app.wxss', 'sitemap.json', 'project.config.json'];
   ok(need.every(f => fs.existsSync(path.join(root, f))), '工程配置文件齐全');
   const pages = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8')).pages;
-  ok(pages.length === 2, '注册 2 个页面');
+  ok(pages.length >= 3, '注册页面 ≥3（当前 ' + pages.length + '）');
+  ok(pages.indexOf('pages/mine/mine') >= 0, '「我的」页已注册');
   pages.forEach(p => {
     ['.js', '.json', '.wxml', '.wxss'].forEach(ext => {
       if (!fs.existsSync(path.join(root, p + ext))) ok(false, p + ext + ' 缺失');
@@ -185,6 +194,41 @@ console.log('\n== 10. 页面文件一致性 ==');
     if (!fs.existsSync(path.join(root, 'components/hang-panel', f))) ok(false, '组件缺 ' + f);
   });
   ok(true, '挂祝福组件齐全');
+}
+
+console.log('\n== 11. 用户资料（P1-1 我的页） ==');
+{
+  const profile = require('../utils/profile.js');
+  delete store['springProfileV1'];
+  const p0 = profile.load();
+  ok(p0.nick === '' && p0.avatar === '', '首次加载返回空资料');
+
+  const p1 = profile.setNickname('  小明  ');
+  ok(p1.nick === '小明', '昵称首尾空格被清理');
+  ok(profile.load().nick === '小明', '昵称已持久化');
+
+  const p2 = profile.setNickname('一二三四五六七八九十十一十二十三');
+  ok(Array.from(p2.nick).length === profile.MAX_NICK, '超长昵称截断到 ' + profile.MAX_NICK + ' 字');
+
+  const p3 = profile.setNickname('<b>坏人</b>');
+  ok(p3.nick.indexOf('<') < 0, '昵称里的标签字符被剔除');
+
+  let done = null;
+  profile.setAvatar('http://tmp/a.jpg', r => { done = r; });
+  ok(savedAvatarCall === 1, '头像走 saveFile 落盘（避免临时路径过期）');
+  ok(done && done.avatar === 'wxfile://usr/avatar.png', '头像保存为持久路径');
+  ok(profile.load().avatar === 'wxfile://usr/avatar.png', '头像路径已持久化');
+
+  profile.clearAvatar();
+  ok(profile.load().avatar === '', '可清空头像');
+  ok(profile.load().nick === p3.nick, '清空头像不影响昵称');
+
+  /* 昵称 → 树主名同步链路（mine 页调用的顺序） */
+  delete store['springTreeV1'];
+  const st = engine.load();
+  st.owner = profile.load().nick;
+  engine.save(st);
+  ok(engine.load().owner === p3.nick, '昵称可同步为树主名');
 }
 
 console.log('');

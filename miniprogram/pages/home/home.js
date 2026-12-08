@@ -2,6 +2,7 @@ const CFG = require('../../utils/config.js');
 const engine = require('../../utils/engine.js');
 const ad = require('../../utils/ad.js');
 const track = require('../../utils/track.js');
+const profile = require('../../utils/profile.js');
 
 Page({
   data: {
@@ -20,6 +21,7 @@ Page({
     treeImg: CFG.TREE_IMAGE,
     adBanner: CFG.AD.BANNER,
     soloMode: CFG.SOLO_MODE,
+    avatar: '',
     failed: {}
   },
 
@@ -63,8 +65,10 @@ Page({
   refresh() {
     const st = engine.load();
     const c = engine.countdown();
+    const pf = profile.load();
     this.setData({
       ownerName: st.owner || '',
+      avatar: pf.avatar || '',
       open: c.open,
       cdText: c.text,
       count: st.items.length,
@@ -109,8 +113,11 @@ Page({
     });
   },
 
-  openPanel() {
-    track.track('panelOpen');
+  goMine() {
+    wx.navigateTo({ url: '/pages/mine/mine' });
+  },
+
+  openPanel() {    track.track('panelOpen');
     this.setData({ panelVisible: true, target: (this.data.ownerName || '自己') });
   },
 

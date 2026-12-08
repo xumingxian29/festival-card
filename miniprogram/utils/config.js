@@ -36,8 +36,12 @@ module.exports = {
     /* 激励视频：看广告解锁 1 个「鎏金挂饰」名额 */
     REWARDED: '',
     /* Banner：树页底部（也可不放，避免挤压视觉） */
-    BANNER: ''
+    BANNER: '',
+    /* 原生模板广告：「我的」页卡片位（ad-custom 组件） */
+    NATIVE: ''
   },
+  /* 订阅消息模板 id（有云开发后端后才能真推送；留空则「留言提醒」只做本地开关） */
+  TMPL_NOTIFY: '',
   /* 插屏频控：两次间隔秒数 + 每日最多次数 */
   AD_INTERVAL_SEC: 120,
   AD_DAILY_MAX: 3,
