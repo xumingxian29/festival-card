@@ -20,8 +20,8 @@ const ITEMS = [
   { id: 'jiaozi',    name: '饺子',     emoji: '🥟', cat: 'hot' },
   { id: 'nianye',    name: '年夜饭',   emoji: '🍲', cat: 'hot' },
   { id: 'chunwan',   name: '看春晚',   emoji: '📺', cat: 'hot' },
-  { id: 'caishen',   name: '财神到',   emoji: '💰', cat: 'hot', gold: true },
-  { id: 'yasui',     name: '压岁钱',   emoji: '🪙', cat: 'hot' },
+  { id: 'caishen',   name: '财神到',   emoji: '🤑', cat: 'hot', gold: true },
+  { id: 'yasui',     name: '压岁钱',   emoji: '💰', cat: 'hot' },
   { id: 'niangao',   name: '年糕',     emoji: '🍡', cat: 'hot' },
 
   /* ---------- 玩梗 ---------- */

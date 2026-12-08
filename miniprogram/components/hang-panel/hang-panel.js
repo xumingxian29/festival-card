@@ -1,6 +1,7 @@
 const CFG = require('../../utils/config.js');
 const { ITEMS, CATS, QUESTIONS, LINES } = require('../../utils/library.js');
 const engine = require('../../utils/engine.js');
+const profile = require('../../utils/profile.js');
 
 Component({
   properties: {
@@ -40,9 +41,10 @@ Component({
     onVisible(v) {
       if (!v) return;
       const st = engine.load();
+      const pf = profile.load();
       this.setData({
         goldOk: engine.goldUnlocked(),
-        sign: this.data.sign || st.sign || '',
+        sign: this.data.sign || st.sign || pf.nick || '',
         question: QUESTIONS[engine.randPick(QUESTIONS.length)],
         text: '',
         selectedId: ''
@@ -116,6 +118,22 @@ Component({
       this.setData({ sign: e.detail.value || '' });
     },
 
+    /* 署名行：点击弹窗录入（对齐参考「默认用昵称 ›」的交互） */
+    editSign() {
+      const that = this;
+      wx.showModal({
+        title: '署名',
+        editable: true,
+        placeholderText: '留空则显示「一位朋友」',
+        content: this.data.sign || '',
+        success(res) {
+          if (!res.confirm) return;
+          const v = engine.cleanText(res.content, CFG.MAX_SIGN);
+          that.setData({ sign: v });
+        }
+      });
+    },
+
     togglePrivate() {
       this.setData({ isPrivate: !this.data.isPrivate });
     },
@@ -125,7 +143,7 @@ Component({
       if (!id) { wx.showToast({ title: '先选一个挂饰', icon: 'none' }); return; }
       const text = engine.cleanText(this.data.text, CFG.MAX_TEXT);
       if (!text) { wx.showToast({ title: '写一句再挂上去', icon: 'none' }); return; }
-      const sign = engine.cleanText(this.data.sign, CFG.MAX_SIGN);
+      const sign = engine.cleanText(this.data.sign, CFG.MAX_SIGN) || profile.load().nick || '';
       this.triggerEvent('submit', {
         itemId: id,
         text: text,

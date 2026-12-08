@@ -40,7 +40,7 @@
     <!-- 输入 -->
     <view class="hp-input">
       <textarea class="hp-ta" value="{{text}}" maxlength="{{maxText}}" placeholder="想对 TA 说点什么"
-        placeholder-class="hp-ph" bindinput="onInput" auto-height show-confirm-bar="{{false}}" />
+        placeholder-class="hp-ph" bindinput="onInput" show-confirm-bar="{{false}}" fixed />
       <view class="hp-input-foot">
         <view class="hp-rand" catchtap="randomLine">🎲 随机一句</view>
         <text class="hp-count">{{count}}/{{maxText}}</text>
@@ -51,12 +51,12 @@
     <view class="hp-foot">
       <view class="hp-priv" catchtap="togglePrivate">
         <view class="hp-box {{isPrivate ? 'on' : ''}}">{{isPrivate ? '✓' : ''}}</view>
-        <text class="hp-priv-t">只给 TA 看</text>
+        <text class="hp-priv-t">只给 {{target}} 看</text>
       </view>
-      <view class="hp-sign">
-        <text class="hp-sign-l">署名：</text>
-        <input class="hp-sign-i" value="{{sign}}" maxlength="{{maxSign}}" placeholder="默认用昵称"
-          placeholder-class="hp-ph" bindinput="onSign" />
+      <view class="hp-sign" catchtap="editSign">
+        <text class="hp-sign-l">署名</text>
+        <text class="hp-sign-v {{sign ? '' : 'ph'}}">{{sign || '默认用昵称'}}</text>
+        <text class="hp-sign-arrow">›</text>
       </view>
     </view>
 

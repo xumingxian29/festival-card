@@ -231,6 +231,40 @@ console.log('\n== 11. 用户资料（P1-1 我的页） ==');
   ok(engine.load().owner === p3.nick, '昵称可同步为树主名');
 }
 
+console.log('\n== 12. P0 面板对齐（参考图 1/7） ==');
+{
+  const fs = require('fs');
+  const path = require('path');
+  const root = path.join(__dirname, '..');
+  const wxml = fs.readFileSync(path.join(root, 'components/hang-panel/hang-panel.wxml'), 'utf8');
+  const wxss = fs.readFileSync(path.join(root, 'components/hang-panel/hang-panel.wxss'), 'utf8');
+  const pjs = fs.readFileSync(path.join(root, 'components/hang-panel/hang-panel.js'), 'utf8');
+
+  ok(CFG.MAX_TEXT === 1000, '留言上限对齐参考产品 1000 字');
+  ok(/maxlength="\{\{maxText\}\}"/.test(wxml), '输入框绑定 maxText');
+  ok(/hp-ta/.test(wxml) && !/auto-height/.test(wxml), '输入框固定高度（1000 字不撑爆面板）');
+
+  /* 选中态：金框 + 右上勾 */
+  ok(/\.hp-cell\.sel[\s\S]{0,220}#d9a520/.test(wxss), '选中态为金色描边');
+  ok(/\.hp-check[\s\S]{0,200}right:\s*-4rpx/.test(wxss), '选中勾移到右上角');
+  ok(/\.hp-check[\s\S]{0,220}linear-gradient/.test(wxss), '选中勾为金色渐变');
+
+  /* 署名行 */
+  ok(wxml.indexOf('默认用昵称') >= 0, '署名为「默认用昵称」行');
+  ok(/catchtap="editSign"/.test(wxml), '署名行可点击');
+  ok(wxml.indexOf('hp-sign-i') < 0, '旧的内嵌署名输入框已移除');
+  ok(/editSign\(\)/.test(pjs) && /editable:\s*true/.test(pjs), 'editSign 用可编辑弹窗');
+  ok(/profile\.load\(\)\.nick/.test(pjs), '署名为空时回退到昵称');
+
+  /* 对象名代入 */
+  ok(wxml.indexOf('只给 {{target}} 看') >= 0, '「只给 TA 看」带入对象名');
+
+  /* 按钮语言统一为红底白字胶囊 */
+  ok(/\.hp-q-btn[\s\S]{0,200}background:\s*#c62828/.test(wxss), '「换个问题」红底胶囊');
+  ok(/\.hp-rand[\s\S]{0,200}background:\s*#c62828/.test(wxss), '「随机一句」红底胶囊');
+  ok(wxss.indexOf('#9a8husk') < 0, '样式表无非法颜色值（自检）');
+}
+
 console.log('');
 console.log('结果：' + pass + ' 通过 / ' + fails + ' 失败');
 process.exit(fails === 0 ? 0 : 1);
