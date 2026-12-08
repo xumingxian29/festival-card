@@ -1,0 +1,15 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/receive/receive"
+  ],
+  "window": {
+    "navigationBarTitleText": "节日贺卡生成器",
+    "navigationBarBackgroundColor": "#f4f1ec",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f4f1ec",
+    "backgroundTextStyle": "light"
+  },
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

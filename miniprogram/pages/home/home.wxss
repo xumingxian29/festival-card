@@ -1,0 +1,327 @@
+/* 首页样式 · 小程序移植（源自 H5 v0.9.0） */
+.page { padding-bottom: 60rpx; }
+
+.received { text-align: center; font-size: 24rpx; color: #8a7f72; padding-top: 44rpx; letter-spacing: 6rpx; }
+
+.hero { padding: 0 40rpx; text-align: center; }
+.ver { font-size: 26rpx; color: #6f93c4; letter-spacing: 12rpx; margin-top: 28rpx; }
+.title { font-size: 60rpx; font-weight: 800; color: #2b2118; margin-top: 16rpx; letter-spacing: 4rpx; }
+.greet { font-size: 28rpx; color: #5a4f42; margin-top: 24rpx; line-height: 1.7; padding: 0 24rpx; }
+.greet-edit {
+  margin-top: 24rpx; padding: 20rpx 28rpx; border-radius: 24rpx;
+  border: 3rpx solid #b3282d; font-size: 28rpx; color: #2b2118; background: #fff; text-align: center;
+}
+.greet-hint { font-size: 20rpx; color: #b5aa9a; margin-top: 8rpx; }
+.hero-img {
+  margin: 40rpx auto 0; max-width: 640rpx; border-radius: 36rpx; overflow: hidden;
+  box-shadow: 0 20rpx 56rpx rgba(43,33,24,.20); background: #e8e2d8;
+}
+.hero-card { width: 100%; display: block; }
+.tap-hint { font-size: 24rpx; color: #b5aa9a; margin-top: 28rpx; }
+
+.hero-btns { display: flex; gap: 20rpx; margin-top: 32rpx; }
+.h-main {
+  flex: 1.6; padding: 26rpx; border-radius: 999rpx;
+  background: #6f93c4; color: #fff; font-size: 32rpx; font-weight: 700;
+  box-shadow: 0 8rpx 28rpx rgba(111,147,196,.4); line-height: 1.4;
+}
+.h-sub {
+  flex: 1; padding: 26rpx; border: 3rpx solid #d5cfc3; border-radius: 999rpx;
+  background: #fff; color: #5a4f42; font-size: 28rpx; line-height: 1.4;
+}
+.pity { font-size: 22rpx; color: #b5aa9a; margin-top: 16rpx; }
+
+.custom { display: flex; gap: 16rpx; margin-top: 24rpx; align-items: center; }
+.custom-in {
+  flex: 1; padding: 20rpx 28rpx; border-radius: 24rpx; border: 3rpx solid #e0d8cb;
+  font-size: 26rpx; color: #2b2118; background: #fff;
+}
+.use {
+  padding: 20rpx 28rpx; border-radius: 24rpx; font-size: 26rpx; font-weight: 600;
+  background: #5a4f42; color: #fff; flex-shrink: 0; line-height: 1.4;
+}
+
+/* R16 署名输入：独占一行，紧凑 */
+.sign-in { margin-top: 14rpx; }
+
+.h-mini {
+  margin-top: 24rpx; width: 100%; padding: 24rpx; border: 3rpx solid #b3282d;
+  border-radius: 999rpx; background: #fff; color: #b3282d;
+  font-size: 28rpx; font-weight: 600; line-height: 1.4;
+}
+
+.lib-row { display: flex; align-items: center; gap: 28rpx; margin-top: 36rpx; justify-content: center; }
+.lib-toggle { background: none; color: #b5aa9a; font-size: 22rpx; padding: 12rpx 0; line-height: 1.4; }
+
+/* 素材库折叠区 */
+.builder { padding: 28rpx 40rpx 0; }
+.sec-title { font-size: 30rpx; font-weight: 700; margin-bottom: 20rpx; margin-top: 44rpx; }
+.sec-sub { font-size: 22rpx; color: #8a7f72; font-weight: 400; margin-left: 12rpx; }
+.tpls { display: flex; flex-wrap: wrap; gap: 20rpx; }
+.tpl {
+  width: calc((100% - 40rpx) / 3); border-radius: 28rpx; overflow: hidden;
+  position: relative; background: #e8e2d8;
+}
+.tpl:active { opacity: .8; }
+.tpl-img { width: 100%; height: 210rpx; display: block; }
+.tpl-name { background: #fff; text-align: center; font-size: 24rpx; padding: 12rpx 0; }
+.pool-tag {
+  position: absolute; top: 12rpx; left: 12rpx; font-size: 18rpx; padding: 2rpx 12rpx;
+  border-radius: 999rpx; background: rgba(255,255,255,.85); color: #5a4f42; z-index: 1;
+}
+.tpl-preview { margin-top: 24rpx; text-align: center; }
+.tp-img { width: 440rpx; border-radius: 28rpx; box-shadow: 0 12rpx 36rpx rgba(43,33,24,.18); }
+.tpname { font-size: 24rpx; color: #8a7f72; margin-top: 16rpx; line-height: 1.7; }
+
+.catrow { display: flex; flex-wrap: wrap; gap: 16rpx; margin-bottom: 20rpx; }
+.catchip {
+  padding: 14rpx 26rpx; border-radius: 999rpx; background: #fff; font-size: 24rpx;
+  border: 3rpx solid #e0d8cb; color: #8a7f72;
+}
+.catchip.sel { background: #5a4f42; border-color: #5a4f42; color: #fff; font-weight: 600; }
+
+.scene-tag { font-size: 22rpx; color: #a3852b; margin-bottom: 8rpx; }
+.words { display: flex; flex-wrap: wrap; gap: 16rpx; }
+.word {
+  padding: 18rpx 28rpx; border-radius: 999rpx; background: #fff; font-size: 26rpx;
+  border: 3rpx solid #e0d8cb; color: #5a4f42;
+}
+.word.sel { background: #b3282d; border-color: #b3282d; color: #fff; font-weight: 600; }
+.word.scene { border-color: #d4a017; background: #fff7e0; color: #8a6d1f; }
+.word.scene.sel { background: #d4a017; border-color: #d4a017; color: #fff; }
+
+.gen {
+  margin-top: 32rpx; width: 100%; padding: 28rpx; border-radius: 28rpx;
+  background: #b3282d; color: #fff; font-size: 32rpx; font-weight: 700;
+  box-shadow: 0 8rpx 28rpx rgba(179,40,45,.35); line-height: 1.4;
+}
+
+.footer { text-align: center; font-size: 22rpx; color: #b5aa9a; padding: 52rpx 40rpx 0; line-height: 1.7; }
+
+/* 抽卡弹层 */
+.gacha {
+  position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(14,10,6,.92);
+  z-index: 100; display: flex; align-items: center; justify-content: center; padding: 40rpx;
+}
+.gacha-box { width: 100%; max-width: 800rpx; text-align: center; }
+.g-pop { opacity: 0; transform: scale(.6); transition: all .5s cubic-bezier(.2,1.4,.4,1); }
+.gacha.reveal .g-pop { opacity: 1; transform: scale(1); }
+.g-stars { font-size: 48rpx; letter-spacing: 16rpx; }
+.g-wrap .g-stars { color: #6f93c4; }
+.g-wrap.r4 .g-stars { color: #9b59d0; }
+.g-wrap.r5 .g-stars { color: #f5c342; }
+.g-img { width: 100%; max-width: 600rpx; border-radius: 32rpx; display: block; margin: 28rpx auto 0; }
+.g-wrap.r3 .g-img { box-shadow: 0 0 48rpx rgba(111,147,196,.5); border: 4rpx solid #6f93c4; }
+.g-wrap.r4 .g-img { box-shadow: 0 0 68rpx rgba(155,89,208,.55); border: 4rpx solid #9b59d0; }
+.g-wrap.r5 .g-img { box-shadow: 0 0 88rpx rgba(245,195,66,.6); border: 4rpx solid #f5c342; }
+.g-name { color: #fff; font-size: 40rpx; font-weight: 800; margin-top: 28rpx; }
+.g-new {
+  display: inline-block; background: #b3282d; color: #fff; font-size: 22rpx;
+  padding: 4rpx 16rpx; border-radius: 999rpx; margin-left: 16rpx;
+}
+.g-word { color: #ffe9c0; font-size: 28rpx; margin-top: 16rpx; line-height: 1.7; padding: 0 20rpx; }
+.g-btns { display: flex; gap: 16rpx; margin-top: 36rpx; justify-content: center; }
+.g-again { background: #6f93c4; color: #fff; padding: 22rpx 32rpx; border-radius: 999rpx; font-size: 26rpx; font-weight: 600; line-height: 1.4; }
+.g-skip  { background: #efe9df; color: #5a4f42; padding: 22rpx 32rpx; border-radius: 999rpx; font-size: 26rpx; font-weight: 600; line-height: 1.4; }
+
+/* 封套 */
+.seal-wrap { display: inline-block; }
+.seal {
+  width: 400rpx; height: 560rpx; margin: 0 auto; border-radius: 40rpx;
+  background: radial-gradient(circle at 50% 40%, #3a2b18 0%, #1c140a 70%);
+  border: 4rpx solid rgba(245,195,66,.55);
+  display: flex; align-items: center; justify-content: center;
+  animation: sealPulse 1.6s ease-in-out infinite;
+}
+.seal-mark { font-size: 112rpx; filter: drop-shadow(0 0 36rpx rgba(245,195,66,.8)); }
+.seal-hint { color: #f5c342; font-size: 26rpx; letter-spacing: 8rpx; margin-top: 32rpx; animation: pulse 1.6s infinite; }
+@keyframes sealPulse {
+  0%,100% { box-shadow: 0 0 44rpx rgba(245,195,66,.25); transform: scale(1); }
+  50%     { box-shadow: 0 0 92rpx rgba(245,195,66,.55); transform: scale(1.03); }
+}
+@keyframes pulse { 50% { opacity: .6; } }
+
+/* 5★ 金光 */
+.flash { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 120; pointer-events: none; animation: goldFlash .9s ease-out; }
+@keyframes goldFlash {
+  0%  { opacity: 0; background: rgba(255,214,90,0); }
+  25% { opacity: 1; background: rgba(255,214,90,.55); }
+  100% { opacity: 0; background: rgba(255,214,90,0); }
+}
+
+/* 图鉴 */
+.book {
+  position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(14,10,6,.92);
+  z-index: 110; display: flex; align-items: center; justify-content: center; padding: 40rpx;
+}
+.book-box { width: 100%; max-height: 88vh; overflow-y: auto; background: #221a12; border-radius: 36rpx; padding: 36rpx; }
+.book-title { color: #f5c342; font-size: 32rpx; font-weight: 800; text-align: center; letter-spacing: 4rpx; }
+.book-sub { color: #c9b998; font-size: 24rpx; text-align: center; margin-top: 12rpx; }
+.book-grid { display: flex; flex-wrap: wrap; gap: 20rpx; margin-top: 28rpx; justify-content: center; }
+.book-cell {
+  width: calc((100% - 40rpx) / 3); border-radius: 24rpx; overflow: hidden;
+  background: #2e2619; border: 3rpx solid #3a2f1e; text-align: center; padding-bottom: 12rpx;
+}
+.book-img { width: 100%; height: 164rpx; display: block; }
+.book-cell.no .book-img { filter: brightness(.18) grayscale(1); }
+.bname { font-size: 22rpx; color: #e8dcc0; padding-top: 8rpx; }
+.book-cell.no .bname { color: #6b5f4c; }
+.bstars { font-size: 20rpx; letter-spacing: 2rpx; }
+.book-cell.r3 .bstars { color: #6f93c4; }
+.book-cell.r4 .bstars { color: #9b59d0; }
+.book-cell.r5 .bstars { color: #f5c342; }
+.bdone { font-size: 18rpx; color: #b3282d; background: #fff; border-radius: 999rpx; padding: 2rpx 12rpx; display: inline-block; margin-top: 4rpx; }
+.book-close {
+  margin-top: 28rpx; width: 100%; padding: 24rpx; border-radius: 999rpx;
+  background: #f5c342; color: #3a2b18; font-size: 28rpx; font-weight: 700; line-height: 1.4;
+}
+
+/* 结果弹层 */
+.mask {
+  position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(20,14,8,.72);
+  z-index: 90; display: flex; align-items: center; justify-content: center; padding: 48rpx;
+}
+.result { background: #fff; border-radius: 36rpx; width: 100%; max-width: 720rpx; padding: 32rpx; max-height: 92vh; overflow-y: auto; }
+.rendering { text-align: center; padding: 120rpx 0; color: #8a7f72; font-size: 30rpx; }
+.result-img { width: 100%; border-radius: 20rpx; display: block; }
+.hint { font-size: 26rpx; color: #5a4f42; line-height: 1.7; margin: 24rpx 0 8rpx; }
+.hint b { color: #b3282d; }
+.row { display: flex; gap: 16rpx; margin-top: 20rpx; flex-wrap: wrap; }
+.btn { flex: 1; padding: 24rpx; border-radius: 24rpx; font-size: 26rpx; font-weight: 600; min-width: 220rpx; line-height: 1.4; }
+.btn-save { background: #b3282d; color: #fff; }
+.btn-share { background: #2e7d32; color: #fff; }
+.btn-redo { background: #efe9df; color: #5a4f42; }
+
+/* 离屏画布：移出可视区而非 display:none（canvas 2d 需要可渲染） */
+.card-canvas { position: fixed; left: -9999px; top: 0; width: 375px; height: 500px; }
+.cv-show { left: -9999px; }
+
+/* 每日首抽加成标签（引流优化 R2） */
+.g-boost {
+  display: inline-block;
+  margin-bottom: 12rpx;
+  padding: 6rpx 20rpx;
+  font-size: 22rpx;
+  color: #fff8ec;
+  background: rgba(200, 60, 40, 0.85);
+  border-radius: 999rpx;
+}
+
+/* 「就用这张做贺卡」主转化按钮（引流优化 R2） */
+.g-gen {
+  margin: 14rpx auto 0;
+  width: 100%;
+  font-size: 28rpx;
+  color: #fff;
+  background: #c0392b;
+  border-radius: 999rpx;
+}
+
+/* 弹层内直接分享（引流优化 R4） */
+.g-share {
+  margin: 14rpx auto 0;
+  width: 100%;
+  font-size: 26rpx;
+  color: #2e5d3a;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 999rpx;
+}
+
+/* 首页连抽徽章（引流优化 R4） */
+.streak-badge {
+  display: inline-block;
+  margin-left: 14rpx;
+  padding: 2rpx 16rpx;
+  font-size: 20rpx;
+  color: #fff8ec;
+  background: rgba(200, 60, 40, 0.8);
+  border-radius: 999rpx;
+  vertical-align: middle;
+}
+
+/* 概率公示（引流优化 R6：合规 + 信任） */
+.book-odds {
+  margin-top: 18rpx;
+  font-size: 20rpx;
+  color: rgba(255, 255, 255, 0.5);
+  text-align: center;
+}
+
+/* 全图鉴庆祝（引流优化 R6） */
+.book-party {
+  margin-top: 14rpx;
+  font-size: 26rpx;
+  font-weight: bold;
+  color: #ffd166;
+  text-align: center;
+}
+.book-share {
+  margin: 14rpx auto 0;
+  width: 80%;
+  font-size: 26rpx;
+  color: #fff;
+  background: #c0392b;
+  border-radius: 999rpx;
+}
+
+/* 抽卡记录条（对标「历史成就页」R5） */
+.recent { margin-top: 26rpx; }
+.recent-title { font-size: 22rpx; color: rgba(255, 255, 255, 0.55); margin-bottom: 10rpx; }
+.recent-scroll { white-space: nowrap; }
+.recent-item {
+  display: inline-block;
+  position: relative;
+  width: 96rpx;
+  margin-right: 12rpx;
+  text-align: center;
+}
+.recent-img {
+  width: 96rpx;
+  height: 128rpx;
+  border-radius: 10rpx;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+.recent-stars {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  font-size: 18rpx;
+  color: #ffe3a3;
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 0 0 10rpx 10rpx;
+}
+
+/* 「差一点」提示（R5） */
+.g-close {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #ff6b6b;
+}
+
+/* ===== R15 同步自 H5：手气称号 / 整活卡 / 圣诞老人点评 / 三连非酋 ===== */
+.g-luck {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #ffd166;
+  letter-spacing: 2rpx;
+}
+.g-lowtip {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #ff6b6b;
+}
+.g-joker {
+  display: inline-block;
+  margin-left: 12rpx;
+  padding: 2rpx 14rpx;
+  font-size: 20rpx;
+  color: #3a2b18;
+  background: #ffd166;
+  border-radius: 99rpx;
+}
+.g-santa {
+  margin-top: 12rpx;
+  font-size: 23rpx;
+  color: #bfae8d;
+  line-height: 1.6;
+}

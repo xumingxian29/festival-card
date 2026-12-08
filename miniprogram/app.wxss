@@ -1,0 +1,7 @@
+/* 心意贺卡小程序 · 全局样式 */
+page {
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: #f4f1ec;
+  color: #2b2118;
+  font-size: 28rpx;
+}
