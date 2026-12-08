@@ -2,7 +2,8 @@
   "pages": [
     "pages/home/home",
     "pages/tree/tree",
-    "pages/mine/mine"
+    "pages/mine/mine",
+    "pages/give/give"
   ],
   "window": {
     "navigationBarTitleText": "新春挂福树",

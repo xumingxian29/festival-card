@@ -265,6 +265,54 @@ console.log('\n== 12. P0 面板对齐（参考图 1/7） ==');
   ok(wxss.indexOf('#9a8husk') < 0, '样式表无非法颜色值（自检）');
 }
 
+console.log('\n== 13. P1-2 送祝福页 ==');
+{
+  const outbox = require('../utils/outbox.js');
+  const invite = require('../utils/invite.js');
+  const fs = require('fs');
+  const path = require('path');
+  const root = path.join(__dirname, '..');
+
+  delete store['springOutboxV1'];
+  ok(outbox.load().length === 0, '送出记录初始为空');
+  outbox.add({ name: '阿花', itemId: 'hongbao' });
+  outbox.add({ name: '阿明', itemId: 'jinli' });
+  ok(outbox.load().length === 2, '记录两条');
+  ok(outbox.load()[0].name === '阿明', '最新记录排在最前');
+  outbox.add({ name: '阿花', itemId: 'nianye' });
+  ok(outbox.people().length === 2, '同一人只保留一条（当前 ' + outbox.people().length + '）');
+  ok(outbox.people()[0].itemId === 'nianye', '同一人取最近一次挂饰');
+  ok(outbox.add({ name: '<b>坏人</b>', itemId: 'x' }).length === 4, '新记录入库');
+  ok(outbox.load()[0].name.indexOf('<') < 0, '名字被清洗');
+  for (let i = 0; i < 60; i++) outbox.add({ name: 'n' + i, itemId: 'hongbao' });
+  ok(outbox.load().length === outbox.MAX, '送出记录上限 ' + outbox.MAX + ' 条');
+  outbox.clear();
+  ok(outbox.load().length === 0, '可清空');
+
+  /* 邀请链接解析 */
+  const link = 'https://x.test/pages/tree/tree?s=S1.6.3.1a&o=%E5%B0%8F%E6%98%8E';
+  const r1 = invite.parse(link);
+  ok(r1 && r1.ok && r1.s === 'S1.6.3.1a', '整条链接解析出快照');
+  ok(r1.o === '小明', '链接中的署名被解码');
+  ok(invite.parse('s=S1.0&o=ab').s === 'S1.0', '只粘查询串也能解析');
+  ok(invite.parse('S1.1a.2').ok === true, '纯快照串可解析');
+  ok(invite.parse('abcdef') === null, '乱码返回 null');
+  ok(invite.parse('') === null, '空串返回 null');
+  const r6 = invite.parse('123456');
+  ok(r6 && r6.needBackend && r6.code === '123456', '6 位树号识别为待后端能力');
+  ok(invite.toQuery(r1).indexOf('s=S1.6.3.1a') === 0, 'toQuery 以 s= 开头');
+  ok(invite.toQuery(null) === '', '无结果时 toQuery 返回空串');
+
+  /* 页面接入 */
+  const pages = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8')).pages;
+  ok(pages.indexOf('pages/give/give') >= 0, '送祝福页已注册');
+  const gwxml = fs.readFileSync(path.join(root, 'pages/give/give.wxml'), 'utf8');
+  ok(gwxml.indexOf('写写好友') >= 0 && gwxml.indexOf('发到微信群') >= 0 && gwxml.indexOf('建共创树') >= 0, '三个入口齐全');
+  ok(/open-type="share"/.test(gwxml), '群分享用原生转发按钮（非诱导）');
+  const mineWxml = fs.readFileSync(path.join(root, 'pages/mine/mine.wxml'), 'utf8');
+  ok(mineWxml.indexOf('送祝福给别人') >= 0, '「我的」页有入口');
+}
+
 console.log('');
 console.log('结果：' + pass + ' 通过 / ' + fails + ' 失败');
 process.exit(fails === 0 ? 0 : 1);

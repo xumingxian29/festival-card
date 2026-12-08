@@ -1,0 +1,78 @@
+<view class="page">
+
+  <!-- 顶部：我的树 + 倒计时 -->
+  <view class="card mine-card">
+    <view class="mc-l">
+      <view class="tag">我 的 新 春 树</view>
+      <view class="mc-title">{{treeCount ? '已挂 ' + treeCount + ' 个挂饰' : '还没有种'}}</view>
+      <view class="mc-sub">{{open ? '已经开树，祝福都能看了' : cdLabel + ' · ' + cdText}}</view>
+    </view>
+    <button class="mc-btn" bindtap="goHome">{{treeCount ? '去看看' : '种一棵'}}</button>
+  </view>
+
+  <!-- 三个入口 -->
+  <view class="entries">
+    <view class="entry" bindtap="openWrite">
+      <view class="en-ico">📝</view>
+      <view class="en-t">写写好友</view>
+      <view class="en-s">写好一条<br/>发给 TA</view>
+    </view>
+    <button class="entry en-btn" open-type="share">
+      <view class="en-ico">💌</view>
+      <view class="en-t">发到微信群</view>
+      <view class="en-s">群里一起挂<br/>一起拆</view>
+    </button>
+    <view class="entry" bindtap="tapGroup">
+      <view class="en-ico">👫</view>
+      <view class="en-t">建共创树</view>
+      <view class="en-s">和室友<br/>挂同一棵</view>
+    </view>
+  </view>
+
+  <!-- 挂饰已写好，引导分享 -->
+  <view class="given" wx:if="{{given}}">
+    <view class="gv-ico">{{given.emoji}}</view>
+    <view class="gv-body">
+      <view class="gv-t">「{{given.name}}」写好了</view>
+      <view class="gv-s">署名 {{given.sign}} · 点下面发给 TA</view>
+    </view>
+    <button class="gv-btn" open-type="share">发给 TA</button>
+  </view>
+
+  <!-- 粘贴邀请链接 -->
+  <view class="card search">
+    <view class="sc-title">有好友的邀请链接？</view>
+    <view class="sc-row">
+      <input class="sc-input" value="{{query}}" placeholder="粘贴链接，直达 TA 的树"
+        placeholder-class="sc-ph" bindinput="onQuery" bindconfirm="doSearch" />
+      <view class="sc-paste" bindtap="pasteLink">粘贴</view>
+      <view class="sc-go" bindtap="doSearch">去看看</view>
+    </view>
+    <view class="sc-tip">树号（6 位数字）要等云开发上线，目前用链接邀请</view>
+  </view>
+
+  <!-- 送出记录 -->
+  <view class="card list">
+    <view class="list-head">
+      <text class="lh-t">{{outbox.length ? '送过 ' + outbox.length + ' 位' : '还没送过'}}</text>
+      <text class="lh-s">{{outbox.length ? '点一下再送一次' : '写第一条祝福吧'}}</text>
+    </view>
+    <view class="row" wx:for="{{outbox}}" wx:key="name" bindtap="openWrite">
+      <view class="r-ico">{{item.emoji}}</view>
+      <view class="r-body">
+        <view class="r-name">{{item.name}}</view>
+        <view class="r-sub">{{item.itemName}} · {{item.date}}</view>
+      </view>
+      <view class="r-btn">再送一个</view>
+    </view>
+    <view class="empty" wx:if="{{!outbox.length}}">
+      <view class="ep-ico">🎋</view>
+      <view class="ep-t">送出第一条后，这里会记住 TA</view>
+    </view>
+  </view>
+
+  <view class="footer">祝福只存在你的手机里 · 点分享才发给对方</view>
+
+  <hang-panel visible="{{panelVisible}}" target="TA" mode="friend"
+    bind:close="closePanel" bind:submit="onSubmit" bind:needgold="closePanel" />
+</view>

@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "送祝福",
+  "navigationBarBackgroundColor": "#fbf6ec",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#fbf6ec",
+  "usingComponents": {
+    "hang-panel": "/components/hang-panel/hang-panel"
+  }
+}

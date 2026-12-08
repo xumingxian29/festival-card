@@ -41,6 +41,14 @@
       <switch checked="{{notifyOn}}" color="#c62828" bindchange="toggleNotify" />
     </view>
 
+    <view class="row" bindtap="goGive">
+      <view class="row-l">
+        <text class="row-t">送祝福给别人</text>
+        <text class="row-s">写一条祝福，发给好友或群</text>
+      </view>
+      <view class="arrow">›</view>
+    </view>
+
     <view class="row" bindtap="tapHat">
       <view class="row-l">
         <text class="row-t">给头像戴顶新春帽</text>

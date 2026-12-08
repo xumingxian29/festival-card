@@ -75,6 +75,10 @@ Page({
     wx.reLaunch({ url: '/pages/home/home' });
   },
 
+  goGive() {
+    wx.navigateTo({ url: '/pages/give/give' });
+  },
+
   /* 留言提醒：没有订阅消息模板/后端时只做本地开关，不能假装能推送 */
   toggleNotify(e) {
     const on = !!e.detail.value;

@@ -1,0 +1,97 @@
+.page {
+  min-height: 100vh;
+  background: #fbf6ec;
+  padding: 22rpx 0 60rpx;
+  box-sizing: border-box;
+}
+
+.card {
+  margin: 0 30rpx 24rpx;
+  background: #fff;
+  border-radius: 28rpx;
+  box-shadow: 0 6rpx 24rpx rgba(140, 100, 60, .08);
+}
+
+/* 我的树卡 */
+.mine-card { display: flex; align-items: center; padding: 26rpx 26rpx; }
+.mc-l { flex: 1; min-width: 0; }
+.tag {
+  display: inline-block; padding: 4rpx 14rpx;
+  font-size: 20rpx; color: #8a5a12; background: #fdf0cf; border-radius: 8rpx;
+}
+.mc-title { margin-top: 12rpx; font-size: 34rpx; font-weight: 700; color: #2a1a12; }
+.mc-sub { margin-top: 6rpx; font-size: 22rpx; color: #9a8062; }
+.mc-btn {
+  flex-shrink: 0; width: 150rpx; height: 66rpx; line-height: 66rpx;
+  background: #c62828; color: #fff; font-size: 26rpx;
+  border-radius: 99rpx; font-weight: 600;
+}
+.mc-btn::after { border: none; }
+
+/* 三入口 */
+.entries { display: flex; gap: 16rpx; margin: 0 30rpx 24rpx; }
+.entry {
+  flex: 1; background: #fff; border-radius: 24rpx;
+  padding: 22rpx 12rpx 20rpx; text-align: center;
+  box-shadow: 0 6rpx 20rpx rgba(140, 100, 60, .07);
+}
+.en-btn::after { border: none; }
+.en-ico { font-size: 44rpx; line-height: 1.2; }
+.en-t { margin-top: 10rpx; font-size: 26rpx; font-weight: 700; color: #2a1a12; }
+.en-s { margin-top: 6rpx; font-size: 20rpx; color: #a8886a; line-height: 1.5; }
+
+/* 已写好提示 */
+.given {
+  display: flex; align-items: center;
+  margin: 0 30rpx 24rpx; padding: 22rpx 22rpx;
+  background: #fff6e6; border: 3rpx solid #f7dca8; border-radius: 24rpx;
+}
+.gv-ico { font-size: 44rpx; line-height: 1; }
+.gv-body { flex: 1; margin-left: 16rpx; min-width: 0; }
+.gv-t { font-size: 28rpx; font-weight: 700; color: #7c1d16; }
+.gv-s { margin-top: 4rpx; font-size: 21rpx; color: #9a8062; }
+.gv-btn {
+  flex-shrink: 0; height: 60rpx; line-height: 60rpx; padding: 0 24rpx;
+  background: #c62828; color: #fff; font-size: 24rpx; border-radius: 99rpx;
+}
+.gv-btn::after { border: none; }
+
+/* 搜索 */
+.search { padding: 24rpx 24rpx 20rpx; }
+.sc-title { font-size: 27rpx; font-weight: 700; color: #2a1a12; }
+.sc-row { display: flex; align-items: center; margin-top: 14rpx; }
+.sc-input {
+  flex: 1; height: 72rpx; padding: 0 20rpx;
+  background: #fbf6ec; border-radius: 16rpx;
+  font-size: 24rpx; color: #2a1a12;
+}
+.sc-ph { color: #b8a68f; font-size: 24rpx; }
+.sc-paste {
+  flex-shrink: 0; margin-left: 12rpx; padding: 0 20rpx; height: 66rpx; line-height: 66rpx;
+  font-size: 24rpx; color: #7c1d16; background: #f6e7d2; border-radius: 99rpx;
+}
+.sc-go {
+  flex-shrink: 0; margin-left: 10rpx; padding: 0 22rpx; height: 66rpx; line-height: 66rpx;
+  font-size: 24rpx; color: #fff; background: #c62828; border-radius: 99rpx;
+}
+.sc-tip { margin-top: 12rpx; font-size: 20rpx; color: #b7a08a; }
+
+/* 送出记录 */
+.list { padding: 22rpx 24rpx 8rpx; }
+.list-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8rpx; }
+.lh-t { font-size: 27rpx; font-weight: 700; color: #2a1a12; }
+.lh-s { font-size: 20rpx; color: #b08a63; }
+.row { display: flex; align-items: center; padding: 18rpx 0; border-top: 2rpx solid #f7efe2; }
+.r-ico { width: 62rpx; font-size: 40rpx; line-height: 1.2; }
+.r-body { flex: 1; min-width: 0; }
+.r-name { font-size: 27rpx; color: #2a1a12; font-weight: 600; }
+.r-sub { margin-top: 4rpx; font-size: 21rpx; color: #a8886a; }
+.r-btn {
+  flex-shrink: 0; padding: 8rpx 18rpx; font-size: 21rpx;
+  color: #c62828; background: #fdeee2; border-radius: 99rpx;
+}
+.empty { padding: 26rpx 0 30rpx; text-align: center; }
+.ep-ico { font-size: 56rpx; line-height: 1.2; }
+.ep-t { margin-top: 8rpx; font-size: 22rpx; color: #b7a08a; }
+
+.footer { margin-top: 26rpx; text-align: center; font-size: 20rpx; color: #b7a08a; }

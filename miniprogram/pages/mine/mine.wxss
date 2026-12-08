@@ -86,6 +86,7 @@
   font-size: 20rpx; color: #b08a63;
   background: #f7efe2; border-radius: 99rpx;
 }
+.arrow { flex-shrink: 0; font-size: 34rpx; color: #cbb9a4; line-height: 1; }
 
 .footer { margin-top: 30rpx; text-align: center; font-size: 20rpx; color: #b7a08a; }
 .ver { margin-top: 10rpx; text-align: center; font-size: 20rpx; color: #cbb9a4; }
