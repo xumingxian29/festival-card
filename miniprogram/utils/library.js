@@ -60,7 +60,21 @@ const ITEMS = [
   { id: 'tiefu',     name: '贴福字',   emoji: '📜', cat: 'classic' },
   { id: 'zhongguojie', name: '中国结', emoji: '🎀', cat: 'classic' },
   { id: 'fudai',     name: '福袋',     emoji: '👜', cat: 'classic' },
-  { id: 'xingxing',  name: '许愿星',   emoji: '⭐', cat: 'classic', video: true }
+  { id: 'xingxing',  name: '许愿星',   emoji: '⭐', cat: 'classic', video: true },
+
+  /* ---------- 羊年专供（2027 丁未羊年 · 12 张成套贴纸，追加在末尾不影响既有快照索引） ---------- */
+  { id: 'yangbainian',    name: '小羊拜年', emoji: '🐑', cat: 'hot', video: true },
+  { id: 'xiqiyangyang',   name: '喜气羊羊', emoji: '🐑', cat: 'hot' },
+  { id: 'fayangcai',      name: '发羊财',   emoji: '🐑', cat: 'hot', gold: true },
+  { id: 'sanyangkaitai',  name: '三羊开泰', emoji: '🐏', cat: 'luck' },
+  { id: 'haoyunyangyang', name: '好运羊羊', emoji: '🐏', cat: 'luck', video: true },
+  { id: 'yangfanqihang',  name: '羊帆起航', emoji: '⛵', cat: 'luck' },
+  { id: 'yangyangdeyi',   name: '羊羊得意', emoji: '🐑', cat: 'fun' },
+  { id: 'yangmeituqi',    name: '羊眉吐气', emoji: '🐏', cat: 'fun' },
+  { id: 'mieyoufannao',   name: '咩有烦恼', emoji: '🐑', cat: 'fun' },
+  { id: 'yangniandaji',   name: '羊年大吉', emoji: '🧧', cat: 'classic' },
+  { id: 'lingtouyang',    name: '领头羊',   emoji: '🐏', cat: 'classic' },
+  { id: 'yangguangcanlan', name: '羊光灿烂', emoji: '✨', cat: 'classic' }
 ];
 
 const CATS = [
@@ -74,15 +88,7 @@ const CATS = [
 /* 树上挂点：x/y 为树容器内的百分比，从树冠到树干依次排布
    每个点可叠挂多个挂饰（显示数字角标） */
 const SLOTS = [
-  { x: 50, y: 8 },
-  { x: 37, y: 16 }, { x: 63, y: 16 },
-  { x: 26, y: 25 }, { x: 74, y: 25 },
-  { x: 18, y: 35 }, { x: 50, y: 32 }, { x: 82, y: 35 },
-  { x: 13, y: 46 }, { x: 36, y: 44 }, { x: 64, y: 44 }, { x: 87, y: 46 },
-  { x: 20, y: 57 }, { x: 50, y: 54 }, { x: 80, y: 57 },
-  { x: 27, y: 67 }, { x: 73, y: 67 },
-  { x: 35, y: 77 }, { x: 65, y: 77 },
-  { x: 50, y: 86 }
+{ x: 16, y: 35 }, { x: 33, y: 35 }, { x: 50, y: 35 }, { x: 67, y: 35 }, { x: 84, y: 35 },{ x: 21, y: 42 }, { x: 38, y: 42 }, { x: 55, y: 42 }, { x: 72, y: 42 }, { x: 89, y: 42 },{ x: 16, y: 49 }, { x: 33, y: 49 }, { x: 50, y: 49 }, { x: 67, y: 49 }, { x: 84, y: 49 },{ x: 21, y: 56 }, { x: 38, y: 56 }, { x: 55, y: 56 }, { x: 72, y: 56 }, { x: 89, y: 56 }
 ];
 
 /* 引导问题：挂在输入框上方，帮用户开口 */
@@ -129,4 +135,13 @@ const LINES = [
   '新年好！我把最好的祝福挂在这棵树上了 🎋'
 ];
 
-module.exports = { ITEMS, CATS, SLOTS, QUESTIONS, LINES };
+/* 已有图片素材的挂饰（其余继续用 emoji，避免请求不存在的 png 出现破图）
+   新增图片时，把文件名（= id）加进来即可 */
+const IMG_IDS = [
+  'yangbainian', 'sanyangkaitai', 'xiqiyangyang', 'yangyangdeyi',
+  'yangmeituqi', 'fayangcai', 'mieyoufannao', 'yangfanqihang',
+  'yangniandaji', 'haoyunyangyang', 'lingtouyang', 'yangguangcanlan'
+];
+function hasImg(id) { return IMG_IDS.indexOf(id) >= 0; }
+
+module.exports = { ITEMS, CATS, SLOTS, QUESTIONS, LINES, IMG_IDS, hasImg };

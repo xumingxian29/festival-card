@@ -12,10 +12,10 @@ module.exports = {
   OPEN_AT: '2027-02-05 20:00:00',
   OPEN_LABEL: '除夕 20:00 拆开',
 
-  /* 素材开关：把图片放进 assets/items 和 assets/tree 后改为 true */
-  USE_ITEM_IMAGES: false,   // true → 挂饰用 /assets/items/{id}.png，失败自动回退 emoji
-  USE_TREE_IMAGE: false,    // true → 用 /assets/tree/tree.png 作为树，否则用 emoji 树
-  TREE_IMAGE: '/assets/tree/tree.png',
+  /* 素材开关：图片已放入 assets，默认开启；缺图时自动回退 emoji */
+  USE_ITEM_IMAGES: true,    // 挂饰用 /assets/items/{id}.png（只有 12 张羊年贴纸，其余回退 emoji）
+  USE_TREE_IMAGE: true,     // 树用 assets/tree/tree.jpg
+  TREE_IMAGE: '/assets/tree/tree.jpg',
 
   /* 单机模式开关：
      true  = 只做自己的树（无邀请入口、无收件箱），纯许愿/装饰工具，个人主体最稳

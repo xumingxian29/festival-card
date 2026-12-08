@@ -6,7 +6,7 @@
    ============================================================ */
 
 const CFG = require('./config.js');
-const { ITEMS, SLOTS } = require('./library.js');
+const { ITEMS, SLOTS, hasImg } = require('./library.js');
 
 const KEY_TREE = 'springTreeV1';
 const KEY_INBOX = 'springInboxV1';
@@ -112,7 +112,7 @@ function addWish(state, payload) {
 /* ---------- 渲染数据：把 items 分配到挂点 ---------- */
 function slotView(state) {
   const st = state || load();
-  const view = SLOTS.map((s, i) => ({ i: i, x: s.x, y: s.y, id: '', emoji: '', name: '', img: '', count: 0, video: false, gold: false }));
+  const view = SLOTS.map((s, i) => ({ i: i, x: s.x, y: s.y, id: '', emoji: '', name: '', img: '', hasImg: false, count: 0, video: false, gold: false }));
   st.items.forEach((w, idx) => {
     const s = view[idx % SLOTS.length];
     const it = itemById(w.itemId);
@@ -123,6 +123,7 @@ function slotView(state) {
       s.emoji = it.emoji;
       s.name = it.name;
       s.img = '/assets/items/' + it.id + '.png';
+      s.hasImg = hasImg(it.id);
       s.video = !!it.video;
       s.gold = !!it.gold;
     }

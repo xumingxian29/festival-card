@@ -21,7 +21,7 @@
           data-id="{{it.id}}" catchtap="pickItem">
           <view class="hp-badge gold" wx:if="{{it.gold}}">鎏金</view>
           <view class="hp-badge" wx:elif="{{it.video}}">动效</view>
-          <image class="hp-img" wx:if="{{useImages}}" src="{{it.img}}" mode="aspectFit" />
+          <image class="hp-img" wx:if="{{it.hasImg}}" src="{{it.img}}" mode="aspectFit" />
           <text class="hp-emoji" wx:else>{{it.emoji}}</text>
           <text class="hp-name">{{it.name}}</text>
           <view class="hp-check" wx:if="{{it.sel}}">✓</view>

@@ -1,5 +1,5 @@
 const CFG = require('../../utils/config.js');
-const { ITEMS, CATS, QUESTIONS, LINES } = require('../../utils/library.js');
+const { ITEMS, CATS, QUESTIONS, LINES, hasImg } = require('../../utils/library.js');
 const engine = require('../../utils/engine.js');
 const profile = require('../../utils/profile.js');
 
@@ -63,6 +63,7 @@ Component({
         gold: !!it.gold,
         video: !!it.video,
         img: '/assets/items/' + it.id + '.png',
+        hasImg: CFG.USE_ITEM_IMAGES && hasImg(it.id),
         sel: it.id === sel,
         locked: !!it.gold && !goldOk
       }));

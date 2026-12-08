@@ -81,7 +81,7 @@ Page({
   buildSlots(st) {
     const failed = this.data.failed || {};
     return engine.slotView(st).map(s => Object.assign({}, s, {
-      hasImg: this.data.useImages && !failed[s.id]
+      hasImg: this.data.useImages && s.hasImg && !failed[s.id]
     }));
   },
 

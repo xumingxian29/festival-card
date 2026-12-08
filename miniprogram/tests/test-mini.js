@@ -313,6 +313,64 @@ console.log('\n== 13. P1-2 送祝福页 ==');
   ok(mineWxml.indexOf('送祝福给别人') >= 0, '「我的」页有入口');
 }
 
+console.log('\n== 14. 素材接入（12 张羊年贴纸 + 树图） ==');
+{
+  const fs = require('fs');
+  const path = require('path');
+  const root = path.join(__dirname, '..');
+  const itemDir = path.join(root, 'assets/items');
+
+  ok(lib.ITEMS.length === 54, '挂饰库 54 个（42 原有 + 12 羊年）');
+  ok(lib.IMG_IDS.length === 12, '有图素材 12 个');
+  ok(lib.hasImg('yangbainian') === true, '羊年贴纸标记为有图');
+  ok(lib.hasImg('hongbao') === false, '无图挂饰自动回退 emoji');
+
+  let miss = [], size = 0;
+  lib.IMG_IDS.forEach(id => {
+    const f = path.join(itemDir, id + '.png');
+    if (!fs.existsSync(f)) { miss.push(id); return; }
+    const b = fs.statSync(f).size;
+    size += b;
+    if (b > 120 * 1024) miss.push(id + '(超120KB)');
+  });
+  ok(miss.length === 0, '12 张挂饰图齐全且单张 <120KB' + (miss.length ? '：缺 ' + miss.join(',') : ''));
+
+  const tree = path.join(root, 'assets/tree/tree.jpg');
+  ok(fs.existsSync(tree) && fs.statSync(tree).size < 220 * 1024, '树图存在且 <220KB（' + Math.round(fs.statSync(tree).size / 1024) + 'KB）');
+
+  const assetsSize = size + fs.statSync(tree).size;
+  const codeSize = (() => {
+    let t = 0;
+    (function walk(d) {
+      fs.readdirSync(d).forEach(f => {
+        const p = path.join(d, f);
+        if (fs.statSync(p).isDirectory()) { if (f !== 'assets' && f !== 'tests') walk(p); }
+        else if (f !== 'README.md') t += fs.statSync(p).size;
+      });
+    })(root);
+    return t;
+  })();
+  const total = assetsSize + codeSize;
+  ok(total < 2 * 1024 * 1024, '包体估算 ' + Math.round(total / 1024) + 'KB < 2048KB');
+
+  /* 挂点渲染时带 hasImg */
+  delete store['springTreeV1'];
+  const st = engine.load();
+  engine.addWish(st, { itemId: 'yangbainian', text: 'x', sign: '' });
+  const v = engine.slotView(st);
+  ok(v[0].hasImg === true && v[0].img.indexOf('yangbainian.png') > 0, '挂点渲染使用羊年贴纸图');
+
+  const st2 = engine.blankTree();
+  engine.addWish(st2, { itemId: 'hongbao', text: 'x', sign: '' });
+  ok(engine.slotView(st2)[0].hasImg === false, '无图挂饰挂点走 emoji');
+
+  ok(CFG.USE_ITEM_IMAGES === true && CFG.USE_TREE_IMAGE === true, '素材开关已开启');
+  const cats = ['hot', 'fun', 'luck', 'classic'];
+  const yang = lib.ITEMS.slice(42);
+  ok(yang.every(i => cats.indexOf(i.cat) >= 0), '12 个羊年挂饰分类合法');
+  ok(yang.every(i => /^[a-z]+$/.test(i.id)), '羊年挂饰 id 与文件名一致（小写字母）');
+}
+
 console.log('');
 console.log('结果：' + pass + ' 通过 / ' + fails + ' 失败');
 process.exit(fails === 0 ? 0 : 1);

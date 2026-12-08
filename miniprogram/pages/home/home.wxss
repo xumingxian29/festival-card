@@ -45,14 +45,14 @@
 
 /* 挂点 */
 .slot {
-  position: absolute; width: 84rpx; height: 84rpx;
-  margin-left: -42rpx; margin-top: -42rpx;
+  position: absolute; width: 72rpx; height: 72rpx;
+  margin-left: -36rpx; margin-top: -36rpx;
   display: flex; align-items: center; justify-content: center;
   animation: slotIn .32s cubic-bezier(.22, 1, .36, 1);
 }
 @keyframes slotIn { from { transform: scale(.4); opacity: 0 } to { transform: scale(1); opacity: 1 } }
-.slot-emoji { font-size: 54rpx; line-height: 1; filter: drop-shadow(0 4rpx 6rpx rgba(0, 0, 0, .35)); }
-.slot-img { width: 84rpx; height: 84rpx; }
+.slot-emoji { font-size: 46rpx; line-height: 1; filter: drop-shadow(0 4rpx 6rpx rgba(0, 0, 0, .35)); }
+.slot-img { width: 72rpx; height: 72rpx; }
 .slot-num {
   position: absolute; right: -4rpx; bottom: -2rpx;
   min-width: 30rpx; padding: 0 6rpx; height: 30rpx; line-height: 30rpx;
