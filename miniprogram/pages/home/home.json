@@ -1,3 +1,9 @@
 {
-  "navigationBarTitleText": "节日贺卡生成器"
+  "navigationBarTitleText": "新春挂福树",
+  "navigationBarBackgroundColor": "#7c1d16",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#7c1d16",
+  "usingComponents": {
+    "hang-panel": "/components/hang-panel/hang-panel"
+  }
 }

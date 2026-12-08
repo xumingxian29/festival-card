@@ -1,36 +1,21 @@
 /* ============================================================
-   轻量埋点（引流优化 R3）：纯本地 storage，零上传零账号。
-   键 xmasStats。数据出口：首页连点顶部小标签 3 次 → 弹窗展示 + 可复制。
+   轻埋点：只存本地计数，不上报、不采集个人信息
+   用途：自己看转化（挂饰选择分布 / 分享次数 / 开树查看）
    ============================================================ */
 
-const KEYS = ['open', 'wish', 'gen', 'save', 'shareTap', 'receiveOpen', 'openCard', 'giveBack'];
+const KEY = 'springTrackV1';
 
 function load() {
-  try {
-    const s = wx.getStorageSync('xmasStats');
-    if (s && typeof s === 'object') return s;
-  } catch (e) {}
-  return {};
+  let o = null;
+  try { o = wx.getStorageSync(KEY); } catch (e) { o = null; }
+  return o && typeof o === 'object' ? o : {};
 }
-
-function track(k) {
-  const s = load();
-  s[k] = (s[k] || 0) + 1;
-  s._last = Date.now();
-  try { wx.setStorageSync('xmasStats', s); } catch (e) {}
-  return s;
+function track(name) {
+  if (!name) return;
+  const o = load();
+  o[name] = (o[name] || 0) + 1;
+  try { wx.setStorageSync(KEY, o); } catch (e) {}
 }
+function stats() { return load(); }
 
-/* 文本摘要：open:3 | wish:10 | ... */
-function text() {
-  const s = load();
-  const parts = KEYS.map(k => k + ':' + (s[k] || 0));
-  let t = parts.join(' ｜ ');
-  if (s._last) {
-    const d = new Date(s._last);
-    t += ' ｜ 最近活跃 ' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
-  }
-  return t;
-}
-
-module.exports = { track, text, KEYS };
+module.exports = { track, stats };

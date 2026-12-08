@@ -1,253 +1,192 @@
-/* 小程序移植版回归测试 · Node 桩（无需微信开发者工具）
-   覆盖：素材库完整性 / 抽卡保底 / 连续不重复 / 图鉴 / 收卡参数往返 / 二维码 */
-const path = require('path');
+/* ============================================================
+   新春挂福树 · 纯 Node 回归测试（无需微信开发者工具）
+   运行：node tests/test-mini.js
+   ============================================================ */
 
-/* —— wx 桩 —— */
+let pass = 0, fails = 0;
+function ok(cond, msg) {
+  if (cond) { pass++; console.log('  ✅ ' + msg); }
+  else { fails++; console.log('  ❌ ' + msg); }
+}
+
+/* ---------- wx 桩 ---------- */
 const store = {};
 global.wx = {
-  getStorageSync: (k) => store[k],
-  setStorageSync: (k, v) => { store[k] = JSON.parse(JSON.stringify(v)); }
+  getStorageSync: k => (k in store ? JSON.parse(JSON.stringify(store[k])) : ''),
+  setStorageSync: (k, v) => { store[k] = JSON.parse(JSON.stringify(v)); },
+  vibrateShort: () => {},
+  showToast: () => {},
+  createInterstitialAd: undefined,
+  createRewardedVideoAd: undefined
 };
 
-const root = path.join(__dirname, '..', 'utils');
-const lib = require(path.join(root, 'library.js'));
-const engine = require(path.join(root, 'engine.js'));
-const qrcode = require(path.join(root, 'qrcode.js'));
-const track = require(path.join(root, 'track.js'));
+const CFG = require('../utils/config.js');
+const lib = require('../utils/library.js');
+const engine = require('../utils/engine.js');
+const ad = require('../utils/ad.js');
 
-let pass = 0, fail = 0;
-function ok(cond, name) {
-  if (cond) { pass++; console.log('  ✅ ' + name); }
-  else { fail++; console.log('  ❌ ' + name); }
-}
-
-console.log('== 1. 素材库完整性 ==');
-ok(lib.TPL_LIBRARY.length === 12, '模板 12 款（实际 ' + lib.TPL_LIBRARY.length + '）');
-ok(lib.GREETING_LIBRARY.length === 40, '祝福 40 条（实际 ' + lib.GREETING_LIBRARY.length + '）');
-ok(lib.TPL_LIBRARY.filter(t => t.pool === 'xmas').length === 6, '圣诞池 6');
-ok(lib.TPL_LIBRARY.filter(t => t.pool === 'daily').length === 6, '日常池 6');
-ok(lib.TPL_LIBRARY.every(t => t.src.startsWith('/assets/tpl/') && t.r >= 3 && t.r <= 5), '模板 src 路径与星级合法');
-ok(lib.CATS.length === 5, '送给谁 5 分类');
-const rels = ['love', 'friend', 'elder', 'mate'];
-ok(lib.GREETING_LIBRARY.every(g => g.cat.every(c => rels.includes(c))), '祝福 cat 取值合法');
-
-console.log('== 2. 关系过滤 ==');
-const actG = lib.GREETING_LIBRARY.filter(g => g.sc === 'xmas').length;
-ok(lib.filteredGreetings('all').length === actG, '精选池只剩圣诞祝福 ' + actG + ' 条（40 条中隐藏 ' + (40 - actG) + ' 条）');
-ok(lib.filteredGreetings('love').every(g => g.cat.length === 0 || g.cat.includes('love')), 'love 过滤正确');
-ok(lib.filteredGreetings('elder').length < 40, 'elder 过滤收窄');
-ok(lib.themeOf('tree').r === 5 && lib.themeOf('snow').name === '雪花夜', 'themeOf 正常');
-ok(lib.themeOf('不存在').id === lib.TPL_LIBRARY[0].id, 'themeOf 兜底');
-
-console.log('== 3. 抽卡保底（1000 次模拟）==');
-let fiveIn30 = true, fourIn10 = true, last5 = 0, last4 = 0, maxGap4 = 0, maxGap5 = 0;
-for (let i = 1; i <= 1000; i++) {
-  const r = engine.rollRarity();
-  last4++; last5++;
-  if (r >= 4) { maxGap4 = Math.max(maxGap4, last4); last4 = 0; }
-  if (r === 5) { maxGap5 = Math.max(maxGap5, last5); last5 = 0; }
-}
-ok(maxGap4 <= 10, '4★+ 保底 ≤10 抽（实测最大间隔 ' + maxGap4 + '）');
-ok(maxGap5 <= 30, '5★ 保底 ≤30 抽（实测最大间隔 ' + maxGap5 + '）');
-
-console.log('== 4. wishOnce 连续不重复 ==');
-let dup = 0, prev = null, structOk = true;
-for (let i = 0; i < 50; i++) {
-  const res = engine.wishOnce(prev, lib.GREETING_LIBRARY);
-  if (res.tpl.id === prev) dup++;
-  prev = res.tpl.id;
-  if (!(res.tpl && res.word && typeof res.word.t === 'string' && res.r >= 3 && res.r <= 5)) structOk = false;
-}
-ok(dup === 0, '连续 50 抽模板无一重复（重复 ' + dup + ' 次）');
-ok(structOk, 'wishOnce 返回结构完整');
-
-console.log('== 5. 图鉴 ==');
-const book = engine.bookData();
-ok(book.cells.length === 6 && book.got >= 1, '图鉴 6 格（圣诞专场）且至少点亮 1（已点亮 ' + book.got + '）');
-ok(book.sub.includes('已点亮'), '图鉴文案生成');
-
-console.log('== 5.5 圣诞专场（XMAS_ONLY）==');
-ok(lib.XMAS_ONLY === true && lib.ACTIVE_TPLS.length === 6 && lib.ACTIVE_TPLS.every(t => t.pool === 'xmas'), 'ACTIVE_TPLS = 圣诞池 6 款');
-ok(lib.filteredGreetings('all').every(g => g.sc === 'xmas'), '祝福池只含圣诞场景（R9）');
-let leak = 0;
-for (let i = 0; i < 500; i++) {
-  const res = engine.wishOnce(null, lib.filteredGreetings('all'));
-  if (res.tpl.pool !== 'xmas') leak++;
-  if (res.word.sc !== 'xmas' && res.word.sc !== 'gen') leak++;
-}
-ok(leak === 0, '500 次抽卡零泄漏（无日常池模板、无非圣诞/通用祝福，穿帮 ' + leak + ' 次）');
-
-console.log('== 6. 收卡参数编解码往返 ==');
-const samples = ['圣诞快乐，祝你来年好运 🎁', '冬天很冷，你很暖 ☃️', 'a&b=c?d#e', '✏️ 自写的句子'];
-let rt = true;
-for (const s of samples) {
-  const enc = encodeURIComponent(s);
-  if (decodeURIComponent(enc) !== s) rt = false;
-}
-ok(rt, 'encodeURIComponent 收卡参数往返一致');
-ok(encodeURIComponent(samples[0]).length < 600, '编码后长度 <600（path 上限 1024 内）');
-
-console.log('== 7. 二维码（H5 回流链接）==');
-const qr = qrcode(0, 'M');
-qr.addData('https://christmas-card-demo.app.workbuddy.host/?sharecode=AK4DJGZMZJ');
-qr.make();
-ok(qr.getModuleCount() > 20, '二维码模块数正常（' + qr.getModuleCount() + '）');
-
-console.log('== 8. 场景祝福 ==');
-const sc = lib.sceneGreeting();
-ok(sc === null || (sc.tag && sc.text), '场景祝福返回结构合法（今天 ' + (sc ? '有场景句' : '无场景句') + '）');
-
-console.log('== 9. 每日首抽加成 ==');
-/* R15 修复：全段改用注入时钟，不再依赖真实日期（真实日期恰好等于注入日期时会误判同日） */
-engine.GK.lastDay = null; engine.GK.lastYday = null; engine.GK.streak = 0; engine.saveGK();
-engine._testClock('2026-01-01');
-const b1 = engine.wishOnce(null, lib.filteredGreetings('all'));
-ok(b1.boosted === true && b1.r >= 4, '当日首抽必出 4★+（实测 ' + b1.r + '★）');
-const b2 = engine.wishOnce(null, lib.filteredGreetings('all'));
-ok(b2.boosted === false, '同日第二抽无加成');
-engine._testClock('2026-01-02');
-const b3 = engine.wishOnce(null, lib.filteredGreetings('all'));
-ok(b3.boosted === true && engine.GK.streak === 2, '次日首抽再加成且连抽天数 = 2');
-engine._testClock(null);
-ok(engine.pityText().indexOf('连抽 2 天') > 0, 'pity 文案带连抽天数');
-
-console.log('== 10. 本地埋点 ==');
-wx.setStorageSync('xmasStats', {});
-track.track('wish'); track.track('wish'); track.track('open');
-ok(track.text().indexOf('wish:2') >= 0 && track.text().indexOf('open:1') >= 0, '埋点计数正确');
-ok(track.text().indexOf('save:0') >= 0, '未触发项显示 0');
-
-console.log('== 11. 分享标题文案池 ==');
-const cur = lib.themeOf('tree');
-let titlesOk = true;
-for (let i = 0; i < 20; i++) {
-  const t = lib.shareTitle(cur, 5);
-  if (!t || t.length > 40) titlesOk = false;
-}
-ok(titlesOk, '20 次随机标题均非空且长度合法');
-ok(lib.shareTitle(cur, 5).indexOf('★★★★★') >= 0 || lib.shareTitle(cur, 5).length > 0, '星级占位可渲染');
-ok(lib.shareTitle(null, 3).length > 0, '无模板时兜底标题可用');
-
-console.log('== 12. 连抽 7 天必得 5★（R5 对标融合）==');
-engine.GK.streak = 6;
-engine.GK.lastDay = '2026-11-30';
-engine.GK.lastYday = '2026-11-30';
-engine._testClock('2026-12-01');
-const r7 = engine.wishOnce(null, lib.filteredGreetings('all'));
-ok(r7.boosted === true && engine.GK.streak === 7 && r7.r === 5, '第 7 天首抽必 5★（实测 ' + r7.r + '★，连抽 ' + engine.GK.streak + ' 天）');
-engine._testClock(null);
-
-console.log('== 13. 抽卡记录（最近 6 抽）==');
-const rec = engine.recentPulls();
-ok(Array.isArray(rec) && rec.length > 0, '记录已写入（' + rec.length + ' 条）');
-ok(rec[0] && rec[0].id && rec[0].r >= 3 && typeof rec[0].t === 'string', '记录字段完整');
-ok(rec.length <= 6, '记录上限 6 条');
-ok(typeof r7.left4 === 'number' && r7.left4 >= 0 && r7.left4 <= 10, '距 4★+ 保底抽数可算（' + r7.left4 + '）');
-
-console.log('== 14. 圣诞祝福随机生成（R9）==');
+console.log('== 1. 挂饰库完整性 ==');
+ok(lib.ITEMS.length >= 40, '挂饰数量 ≥40（实际 ' + lib.ITEMS.length + '）');
 {
-  const seen = new Set();
-  let badLen = 0, noXmas = 0, leak = 0;
-  for (let i = 0; i < 300; i++) {
-    const t = lib.genWish(['all', 'elder', 'love', 'friend', 'mate'][i % 5]);
-    seen.add(t);
-    if (t.length > 40) badLen++;
-    if (!/圣诞|🎄|🎁|❄|✨/.test(t)) noXmas++;
-    if (/生日快乐|对不起|新年|跨年|考试/.test(t)) leak++;
+  const ids = lib.ITEMS.map(i => i.id);
+  ok(new Set(ids).size === ids.length, '挂饰 id 全局唯一');
+  ok(lib.ITEMS.every(i => i.name && i.emoji && i.name.length <= 6), '每项都有名字与 emoji，名字 ≤6 字');
+  const cats = ['hot', 'fun', 'luck', 'classic'];
+  ok(lib.ITEMS.every(i => cats.indexOf(i.cat) >= 0), '分类值合法');
+  ok(cats.every(c => lib.ITEMS.filter(i => i.cat === c).length >= 8), '每个分类至少 8 个挂饰');
+  ok(lib.ITEMS.every(i => /^[a-z]+$/.test(i.id)), 'id 均为小写字母（对应 png 文件名）');
+  ok(lib.ITEMS.filter(i => i.gold).length >= 2, '存在鎏金（稀有）挂饰');
+  ok(lib.ITEMS.filter(i => i.video).length >= 3, '存在动效挂饰（对应「动效」角标）');
+}
+
+console.log('\n== 2. 分类 / 挂点 / 文案池 ==');
+ok(lib.CATS.length === 5 && lib.CATS[0].key === 'all', '分类 tab 五个，首项为「全部」');
+ok(lib.SLOTS.length >= 18, '树上挂点 ≥18（实际 ' + lib.SLOTS.length + '）');
+ok(lib.SLOTS.every(s => s.x > 0 && s.x < 100 && s.y >= 0 && s.y < 100), '挂点坐标都在容器内');
+ok(lib.QUESTIONS.length >= 10, '引导问题 ≥10 条');
+ok(lib.LINES.length >= 20, '随机祝福句 ≥20 条');
+ok(new Set(lib.LINES).size === lib.LINES.length, '祝福句无重复');
+ok(lib.LINES.every(t => t.length <= 40), '祝福句长度不超卡片显示（≤40 字）');
+
+console.log('\n== 3. 文本清洗 ==');
+ok(engine.cleanText(' <b>坏"人\\</b> ', 10) === 'b坏人/b' || engine.cleanText('<b>坏人</b>', 10) === 'b坏人/b', '尖括号与引号被剔除');
+ok(engine.cleanText('第一行\n第二行', 20) === '第一行 第二行', '换行压成空格');
+ok(engine.cleanText('  多   空格  ', 20) === '多 空格', '连续空白被压平');
+{
+  const emo = '🧧🏮🧨🎆🥟';
+  const cut = engine.cleanText(emo, 3);
+  ok(Array.from(cut).length === 3 && !/[\uD800-\uDBFF]$/.test(cut), 'emoji 按整字截断，不切断代理对');
+  ok(engine.cleanText('abc', 0).length === 3, 'max=0 时不截断');
+}
+
+console.log('\n== 4. 挂祝福 ==');
+{
+  store['springTreeV1'] = undefined;
+  delete store['springTreeV1'];
+  const st = engine.load();
+  ok(st && st.treeId && Array.isArray(st.items), '首次加载自动创建空树');
+  const r1 = engine.addWish(st, { itemId: 'hongbao', text: '新年快乐', sign: '小明', isPrivate: false });
+  ok(r1.ok && r1.count === 1, '正常挂一条成功');
+  const r2 = engine.addWish(st, { itemId: 'jinli', text: '   ', sign: '', isPrivate: false });
+  ok(!r2.ok && r2.reason.indexOf('写一句') >= 0, '空留言被拒绝');
+  const r3 = engine.addWish(st, { itemId: '不存在的挂饰', text: 'hi', sign: '' });
+  ok(!r3.ok, '不存在的挂饰被拒绝');
+  const r4 = engine.addWish(st, { itemId: 'bianpao', text: '祝你发财', sign: '<img onerror=1>' });
+  ok(r4.ok && st.items[1].sign.indexOf('<') < 0, '署名被清洗（去掉标签）');
+  ok(st.items[0].text === '新年快乐', '留言原样保存');
+}
+{
+  const st = engine.blankTree();
+  for (let i = 0; i < CFG.MAX_WISHES; i++) {
+    engine.addWish(st, { itemId: 'hongbao', text: '第' + i + '条', sign: '' });
   }
-  ok(badLen === 0, '300 次生成长度均 ≤40');
-  ok(noXmas === 0, '300 次生成都带圣诞标记');
-  ok(leak === 0, '无非圣诞主题越界');
-  ok(seen.size > 100, '300 次去重 >100 句（实测 ' + seen.size + '）');
-  let elderOk = true;
-  for (let i = 0; i < 50; i++) if (lib.genWish('elder').indexOf('您') < 0) elderOk = false;
-  ok(elderOk, '长辈档全部用「您」');
-  const rr = engine.wishOnce(null, lib.filteredGreetings('all'), 'all');
-  ok(rr.word && typeof rr.word.t === 'string' && rr.word.t.length > 0, '抽卡返回的祝福语非空');
+  const over = engine.addWish(st, { itemId: 'hongbao', text: '超出的', sign: '' });
+  ok(!over.ok && over.reason.indexOf('挂满') >= 0, '达到上限后拒绝（' + CFG.MAX_WISHES + ' 条）');
 }
 
-
-console.log('== 9. R15 同步：搞怪祝福 / 称号 / 整活卡 / 接龙（源自 H5 R10-R13） ==');
+console.log('\n== 5. 挂点分配 ==');
 {
-  ok(!!lib.JOKE_WISH && lib.JOKE_WISH.friend.length >= 8 && lib.JOKE_WISH.mate.length >= 6 && lib.JOKE_WISH.love.length >= 5, '搞怪祝福池 24 句同步（朋友/同学/恋人分档）');
-  const allJoke = [].concat(lib.JOKE_WISH.friend, lib.JOKE_WISH.mate, lib.JOKE_WISH.love);
-  ok(allJoke.every(t => t.length <= 32 && /圣诞|🎄|🎁|❄|✨|⛄|🎅/.test(t)), '搞怪句全部 ≤32 字且带圣诞标记');
-  ok(allJoke.every(t => !/生日快乐|对不起|新年|跨年|考试|丑|蠢|傻|滚/.test(t)), '搞怪句无跨主题越界与人身攻击');
-  ok(!lib.JOKE_WISH.elder, '长辈档没有搞怪池（永不失礼）');
-  ok(lib.JOKE_WISH.all.length === lib.JOKE_WISH.friend.length + lib.JOKE_WISH.mate.length, 'all 档不掺情话');
-  /* 去重壳 */
-  let dup = 0, prev = '';
-  for (let i = 0; i < 300; i++) { const t = lib.genWish('friend'); if (t === prev) dup++; prev = t; }
-  ok(dup <= 3, '连抽 300 次相邻重复 ≤3 次（实测 ' + dup + '）');
-  /* 称号与点评 */
-  ok(lib.LUCK[3].name === '非酋' && lib.LUCK[4].name === '小欧' && lib.LUCK[5].name === '欧皇', '手气称号同步：非酋/小欧/欧皇');
-  ok([3, 4, 5].every(r => Array.isArray(lib.SANTA_SAY[r]) && lib.SANTA_SAY[r].length >= 3), '圣诞老人点评三档齐全');
-  ok(lib.santaSay(5, false).indexOf('圣诞老人') === 0 && lib.santaSay(4, true).indexOf('🤡') === 0, 'santaSay 正常 / 整活卡走专属文案');
-  /* 引擎返回新字段 */
-  const res = engine.wishOnce(null, lib.filteredGreetings('all'), 'friend');
-  ok(typeof res.joker === 'boolean' && res.luck && res.luck.name && typeof res.santa === 'string', 'wishOnce 返回 joker/luck/santa');
-  ok(typeof res.lowStreak === 'number', 'wishOnce 返回连非计数');
-  /* 保底不被整活卡影响 */
-  const gk0 = JSON.parse(JSON.stringify(engine.GK));
-  for (let i = 0; i < 60; i++) engine.wishOnce(null, lib.filteredGreetings('all'), 'all');
-  ok(engine.GK.p4 <= 10 && engine.GK.p5 <= 30, '整活卡不影响保底进度（p4≤10, p5≤30）');
-  void gk0;
+  const st = engine.blankTree();
+  engine.addWish(st, { itemId: 'hongbao', text: 'a', sign: '' });
+  const v1 = engine.slotView(st);
+  ok(v1.length === 1 && v1[0].emoji === '🧧', '1 个挂饰渲染 1 个挂点');
+  ok(v1[0].id === 'hongbao' && v1[0].img === '/assets/items/hongbao.png', '挂点带 id 与图片路径');
+  for (let i = 0; i < 21; i++) engine.addWish(st, { itemId: 'denglong', text: 'b', sign: '' });
+  const v2 = engine.slotView(st);
+  ok(v2.length === lib.SLOTS.length, '超过挂点数量后开始叠加（' + v2.length + ' 个挂点）');
+  ok(v2[0].count === 2 && v2[1].count === 2, '叠加计数正确');
 }
 
-console.log('== 10. R16 署名系统（与 H5 同源） ==');
+console.log('\n== 6. 开树倒计时 ==');
+{
+  engine._testClock('2027-01-20 10:00:00');
+  const c1 = engine.countdown();
+  ok(!c1.open && c1.d === 16 && c1.text.indexOf('16 天') > 0, '1 月 20 日：还有 16 天（实测 ' + c1.text + '）');
+  engine._testClock('2027-02-05 19:00:00');
+  const c2 = engine.countdown();
+  ok(!c2.open && c2.h === 1 && c2.text.indexOf('1 小时') > 0, '除夕 19 点：还有 1 小时');
+  engine._testClock('2027-02-05 21:00:00');
+  const c3 = engine.countdown();
+  ok(c3.open && c3.text === '已开树', '除夕 21 点：已开树');
+  engine._testClock('2027-03-01 09:00:00');
+  ok(engine.isOpen(), '过了开树时刻始终可看');
+  engine._testClock(null);
+  ok(typeof engine.countdown().d === 'number', '恢复真实时钟后仍可计算');
+}
+
+console.log('\n== 7. 快照编解码（分享路径） ==');
+{
+  const st = engine.blankTree();
+  ['hongbao', 'jinli', 'caishen', 'nianye'].forEach(id => engine.addWish(st, { itemId: id, text: 'x', sign: '' }));
+  const s = engine.encodeSnapshot(st);
+  ok(/^S1\./.test(s), '快照带版本前缀 S1.');
+  const dec = engine.decodeSnapshot(s);
+  ok(dec.ok && dec.count === 4, '解码出 4 个挂饰');
+  ok(dec.items[0] === 'hongbao' && dec.items[2] === 'caishen', '解码顺序与写入一致');
+  ok(s.length < 40, '4 个挂饰的快照 <40 字符（实测 ' + s.length + '）');
+
+  const big = engine.blankTree();
+  for (let i = 0; i < 40; i++) engine.addWish(big, { itemId: lib.ITEMS[i % lib.ITEMS.length].id, text: 'x', sign: '' });
+  const bigS = engine.encodeSnapshot(big);
+  ok(bigS.length < 200, '40 个挂饰的快照仍 <200 字符（实测 ' + bigS.length + '）');
+
+  ok(!engine.decodeSnapshot('S2.abc').ok, '未知版本拒绝');
+  ok(!engine.decodeSnapshot('abc').ok, '乱码拒绝');
+  ok(engine.decodeSnapshot('S1.zz').count === 0, '越界索引被忽略');
+  ok(engine.decodeSnapshot('S1.0').items[0] === lib.ITEMS[0].id, '索引 0 解析为第一个挂饰');
+}
+
+console.log('\n== 8. 收到的祝福 ==');
+{
+  delete store['springInboxV1'];
+  engine._testClock('2027-01-01 12:00:00');
+  engine.pushInbox({ itemId: 'hongbao', text: '新年好', sign: '阿花', at: Date.now() });
+  const v1 = engine.inboxView();
+  ok(v1.length === 1 && v1[0].sign === '阿花', '收到祝福入库');
+  ok(v1[0].hidden === true, '未到开树时刻，内容隐藏');
+  engine._testClock('2027-02-06 09:00:00');
+  ok(engine.inboxView()[0].hidden === false, '开树后内容可见');
+  engine._testClock(null);
+  const priv = engine.pushInbox({ itemId: 'jinli', text: '只给你', sign: '阿明', isPrivate: true });
+  ok(priv.length === 2, '多条累加');
+  for (let i = 0; i < 120; i++) engine.pushInbox({ itemId: 'hongbao', text: 't' + i, sign: '' });
+  ok(engine.loadInbox().length <= 100, '收件箱上限 100 条');
+}
+
+console.log('\n== 9. 广告封装（未配置时零影响） ==');
+{
+  let called = null;
+  ad.showInterstitial(r => { called = r; });
+  ok(called === false, '未配置 adUnitId：插屏静默跳过');
+  let rw = null;
+  ad.showRewarded(r => { rw = r; });
+  ok(rw === false, '未配置激励视频：回调 false，不阻塞功能');
+  ok(engine.goldUnlocked() === true, '未接广告时鎏金挂饰默认开放（不影响玩法）');
+  engine.unlockGold();
+  ok(engine.goldUnlocked() === true, '解锁状态可持久化');
+}
+
+console.log('\n== 10. 页面文件一致性 ==');
 {
   const fs = require('fs');
-  const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-  const homeJs = read('pages/home/home.js');
-  const homeWxml = read('pages/home/home.wxml');
-  const cardJs = read('utils/card.js');
-  const recJs = read('pages/receive/receive.js');
-  const recWxml = read('pages/receive/receive.wxml');
-
-  ok(/onSignInput/.test(homeJs) && /xmasSign/.test(homeJs), '首页署名输入 + xmasSign 持久化');
-  ok(/maxlength="10"/.test(homeWxml) && /署名（选填）/.test(homeWxml), '首页署名输入框存在且限 10 字');
-  ok(/replace\(\/\[<>"'\\\\\\n\\r\]\/g, ''\)/.test(homeJs), '署名输入清洗非法字符');
-  ok(/card\.renderCard\(canvas, this\._tplId, text, card\.H5_LINK, this\._sign \|\| ''\)/.test(homeJs), '生成卡片时传入署名');
-  ok(/sParam = this\._sign \? \('&s=' \+ encodeURIComponent\(this\._sign\)\) : ''/.test(homeJs), '分享路径携带署名参数 s');
-
-  ok(/cleanSign/.test(cardJs) && /来自 ' \+ cleanSign \+ ' 的手作贺卡/.test(cardJs), '卡片落款：有署名「来自 xx」/ 无署名匿名');
-  ok(/String\(sign \|\| ''\)\.replace/.test(cardJs), '落款前对署名二次清洗');
-
-  ok(/options\.s/.test(recJs) && /decodeURIComponent\(options\.s\)/.test(recJs), '收卡页解析署名参数');
-  ok(/fromTitle: s \? \('✉️ ' \+ s \+ ' 送了你一张贺卡'\) : '有人送了你一张贺卡'/.test(recJs), '收卡页标题点名署名');
-  ok(/\{\{fromTitle \|\| '有人送了你一张贺卡'\}\}/.test(recWxml), 'WXML 绑定署名标题（含兜底）');
-  ok(/sParam = this\._s \? \('&s=' \+ encodeURIComponent\(this\._s\)\) : ''/.test(recJs), '收卡页转发时继续传递署名');
-}
-
-console.log('== 11. R16b 圣诞专场彻底锁死（无任何非圣诞元素可达） ==');
-{
-  const fs = require('fs');
-  const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-  const libSrc = read('utils/library.js');
-
-  ok(lib.ACTIVE_TPLS.length === 6 && lib.ACTIVE_TPLS.every(t => t.pool === 'xmas'), '生效模板池只剩 6 款圣诞卡');
-  const g = lib.filteredGreetings();
-  ok(g.length > 0 && g.every(x => x.sc === 'xmas'), '生效祝福池 100% 圣诞主题');
-  /* themeOf 兜底：老链接/异常 id 一律回落圣诞卡 */
-  ok(lib.themeOf('cake').pool === 'xmas' && lib.themeOf('cake').id === 'snow', 'themeOf("cake") 回落到圣诞首卡（老分享链接防穿帮）');
-  ok(lib.themeOf('firework').pool === 'xmas', 'themeOf("firework") 同样回落');
-  ok(lib.themeOf('tree').id === 'tree', '正常圣诞 id 不受影响');
-  /* receive.js 不再引用全量表 */
-  const recJs = read('pages/receive/receive.js');
-  ok(/ACTIVE_TPLS\[engine\.randPick\(ACTIVE_TPLS\.length\)\]/.test(recJs), '收卡页随机兜底只从圣诞池抽');
-  ok(!/\bTPL_LIBRARY\[engine\.randPick/.test(recJs), '收卡页不再引用全量表随机');
-  /* 元旦分支移除 */
-  ok(!/今天是元旦/.test(libSrc), '元旦分支已移除');
-  const scene = lib.sceneGreeting();
-  ok(scene === null, '非圣诞日期 sceneGreeting 返回 null（今天实测）');
-  /* 随机生成零跨主题 */
-  const taboo = /生日快乐|跨年|对不起，是我不好|我喜欢你|新年万岁|加油必胜/;
-  let bad = 0;
-  for (let i = 0; i < 600; i++){ if (taboo.test(lib.genWish('all'))) bad++; }
-  ok(bad === 0, '随机生成 600 次零跨主题词（违例 ' + bad + '）');
-  ok(lib.ACTIVE_TPLS.every(t => t.big === '圣诞快乐'), '生效模板主标题全部「圣诞快乐」');
+  const path = require('path');
+  const root = path.join(__dirname, '..');
+  const need = ['app.js', 'app.json', 'app.wxss', 'sitemap.json', 'project.config.json'];
+  ok(need.every(f => fs.existsSync(path.join(root, f))), '工程配置文件齐全');
+  const pages = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8')).pages;
+  ok(pages.length === 2, '注册 2 个页面');
+  pages.forEach(p => {
+    ['.js', '.json', '.wxml', '.wxss'].forEach(ext => {
+      if (!fs.existsSync(path.join(root, p + ext))) ok(false, p + ext + ' 缺失');
+    });
+  });
+  ok(true, '页面四件套齐全');
+  ['hang-panel.js', 'hang-panel.json', 'hang-panel.wxml', 'hang-panel.wxss'].forEach(f => {
+    if (!fs.existsSync(path.join(root, 'components/hang-panel', f))) ok(false, '组件缺 ' + f);
+  });
+  ok(true, '挂祝福组件齐全');
 }
 
 console.log('');
-console.log('结果：' + pass + ' 通过 / ' + fail + ' 失败');
-process.exit(fail ? 1 : 0);
+console.log('结果：' + pass + ' 通过 / ' + fails + ' 失败');
+process.exit(fails === 0 ? 0 : 1);

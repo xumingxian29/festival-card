@@ -1,125 +1,59 @@
-<!-- 心意贺卡小程序 · 首页（收到祝福单屏 + 抽卡 + 素材库） -->
 <view class="page">
 
-  <view class="received">收到了一个祝福 · 每日限定<text wx:if="{{streakTip}}" class="streak-badge">{{streakTip}}</text></view>
+  <!-- 顶部：树名 + 开树倒计时 -->
+  <view class="top">
+    <view class="brand">新 春 挂 福 树</view>
+    <view class="owner" catchtap="editName">{{ownerName || '我'}}的树 <text class="edit">✎</text></view>
+    <view class="chip">{{openLabel}}{{open ? ' · 已开树' : ' · ' + cdText}}</view>
+  </view>
 
-  <view class="hero">
-    <view class="ver" bindtap="showStats">{{verTag}}</view>
-    <view class="title" bindtap="editGreet">{{cardTitle}}</view>
-
-    <!-- 祝福语：点一下可改字 -->
-    <input wx:if="{{editing}}" class="greet-edit" value="{{greetLine}}" maxlength="40"
-      focus bindinput="onGreetInput" bindconfirm="commitGreet" bindblur="commitGreet" />
-    <view wx:else class="greet" bindtap="editGreet">{{greetLine}}</view>
-    <view class="greet-hint">祝福语可以直接点一下改字 ✏️</view>
-
-    <view class="hero-img">
-      <image src="{{heroSrc}}" mode="widthFix" class="hero-card" bindtap="wish" />
+  <!-- 树 -->
+  <view class="tree-wrap">
+    <image class="tree-img" wx:if="{{useTree}}" src="{{treeImg}}" mode="aspectFit" />
+    <view class="tree-fallback" wx:else>
+      <view class="tf-crown">🌳</view>
     </view>
 
-    <view class="tap-hint">点图或「更换卡片」随机抽一张 🔔</view>
-
-    <view class="hero-btns">
-      <button class="h-main {{musicOn?'':''}}" bindtap="toggleMusic">🎵 圣诞音乐 · {{musicOn?'开':'关'}}</button>
-      <button class="h-sub" bindtap="wish">🎴 更换卡片</button>
+    <view class="slot" wx:for="{{slots}}" wx:key="i" style="left:{{item.x}}%;top:{{item.y}}%">
+      <image class="slot-img" wx:if="{{item.hasImg}}" src="{{item.img}}" mode="aspectFit"
+        data-id="{{item.id}}" binderror="onImgErr" />
+      <text class="slot-emoji" wx:else>{{item.emoji}}</text>
+      <view class="slot-num" wx:if="{{item.count > 1}}">{{item.count}}</view>
     </view>
 
-    <view class="pity">{{pityTip}}</view>
-
-    <view class="custom">
-      <input class="custom-in" value="{{customText}}" maxlength="40" placeholder="想自己写一句祝福？写在这里（可选）"
-        bindinput="onCustomInput" />
-      <input class="custom-in sign-in" value="{{mySign}}" maxlength="10" placeholder="🖊️ 署名（选填）：收卡人会看到「来自 xx」"
-        bindinput="onSignInput" />
-      <button class="use" bindtap="useCustom">用这句</button>
-    </view>
-
-    <button class="h-mini" bindtap="generate">🖼️ 做成贺卡，保存到相册</button>
-
-    <view class="lib-row">
-      <button class="lib-toggle" bindtap="toggleBuilder">📚 素材库 {{builderShow?'▴':'▾'}}</button>
+    <view class="tree-empty" wx:if="{{count === 0}}">
+      <view class="te-t">这棵树还是空的</view>
+      <view class="te-s">挂第一个祝福，它会一直亮到除夕</view>
     </view>
   </view>
 
-  <!-- 素材库折叠区 -->
-  <view class="builder" wx:if="{{builderShow}}">
-    <view class="sec-title">选个模板 <text class="sec-sub">点击只做预览，不会改动当前卡片；换卡请用「更换卡片」</text></view>
-    <view class="tpls">
-      <view class="tpl" wx:for="{{tplList}}" wx:key="id" data-id="{{item.id}}" bindtap="previewTpl">
-        <view class="pool-tag">{{item.pool==='xmas'?'圣诞':'日常'}}</view>
-        <image class="tpl-img" src="{{item.src}}" mode="aspectFill" />
-        <view class="tpl-name">{{item.name}}</view>
-      </view>
-    </view>
-    <view class="tpl-preview" wx:if="{{tplPreview}}">
-      <image class="tp-img" src="{{tplPreview.src}}" mode="widthFix" />
-      <view class="tpname">「{{tplPreview.name}}」· 素材库预览（不影响当前卡片）</view>
-      <view class="tpname">想换卡请回首页点「更换卡片」</view>
-    </view>
+  <view class="stat">已挂 {{count}} 个挂饰</view>
 
-    <view class="sec-title">送给谁 <text class="sec-sub">过滤一下，祝福更得体</text></view>
-    <view class="catrow">
-      <view class="catchip {{item.key===catFilter?'sel':''}}" wx:for="{{catChips}}" wx:key="key"
-        data-key="{{item.key}}" bindtap="pickCat">{{item.label}}</view>
-    </view>
-
-    <view class="sec-title">选句祝福 <text class="sec-sub">都是现成的，点一句就换成这句</text></view>
-    <view class="scene-tag" wx:if="{{sceneTag}}">{{sceneTag}}</view>
-    <view class="words">
-      <view class="word {{item.sel?'sel':''}} {{item.scene?'scene':''}}" wx:for="{{words}}" wx:key="index"
-        data-idx="{{index}}" bindtap="pickWord">{{item.t}}</view>
-    </view>
-    <button class="gen" bindtap="generate">用这套做贺卡 →</button>
+  <!-- 主操作 -->
+  <view class="btns">
+    <button class="btn-main" bindtap="openPanel">🧧 挂个祝福</button>
+    <button class="btn-ghost" wx:if="{{!soloMode}}" open-type="share">🎋 邀请好友来挂</button>
   </view>
 
-  <view class="footer">全程零上传 · 零账号 ｜ 音乐为现场合成，保存的图片不含音频</view>
-</view>
-
-<!-- 抽卡弹层：封套 → 揭晓 -->
-<view class="gacha {{gachaReveal?'reveal':''}}" wx:if="{{gachaShow}}" bindtap="closeGacha">
-  <view class="gacha-box" catchtap="noop">
-    <view class="g-pop g-wrap r{{pull.r}}">
-      <view wx:if="{{sealMode}}" class="seal-wrap" catchtap="revealPull">
-        <view class="seal"><view class="seal-mark">🎁</view></view>
-        <view class="seal-hint">轻点揭开</view>
-      </view>
-      <view wx:else>
-        <view class="g-boost" wx:if="{{pull.boosted}}">📅 每日首抽加成 · 必出 4★+</view>
-        <view class="g-stars">{{pull.stars}}</view>
-        <view class="g-luck" wx:if="{{pull.luckText}}">{{pull.luckText}}</view>
-        <view class="g-lowtip" wx:if="{{pull.lowTip}}">{{pull.lowTip}}</view>
-        <image class="g-img" src="{{pull.img}}" mode="widthFix" />
-        <view class="g-name">{{pull.name}}<text wx:if="{{pull.isNew}}" class="g-new">NEW</text><text wx:if="{{pull.joker}}" class="g-joker">🤡 整活</text></view>
-        <view class="g-word">{{pull.word}}</view>
-        <view class="g-santa" wx:if="{{pull.santa}}">{{pull.santa}}</view>
-        <view class="g-close" wx:if="{{pull.r === 3 && left4 <= 4}}">差一点！再抽 {{left4}} 次必出 4★+</view>
-        <view class="g-btns">
-          <button class="g-again" catchtap="wish">🎴 再换一张</button>
-          <button class="g-gen" catchtap="usePull">🖼️ 就用这张做贺卡</button>
-          <button class="g-skip" catchtap="closeGacha">知道了</button>
-        </view>
+  <!-- 收到的祝福 -->
+  <view class="inbox" wx:if="{{inbox.length}}">
+    <view class="inbox-head">
+      <text class="inbox-title">🍊 收到 {{inbox.length}} 个挂饰</text>
+      <text class="inbox-tip">{{inboxOpen ? '已开树，都能看了' : '除夕 20:00 一起拆'}}</text>
+    </view>
+    <view class="inbox-item" wx:for="{{inbox}}" wx:key="index">
+      <view class="ib-ico">{{item.emoji}}</view>
+      <view class="ib-body">
+        <view class="ib-name">{{item.name}} · {{item.sign}}</view>
+        <view class="ib-text {{item.hidden ? 'locked' : ''}}">{{item.hidden ? '除夕 20:00 揭开这封信 ✉️' : item.text}}</view>
       </view>
     </view>
   </view>
+
+  <view class="footer">全部数据存在你的手机本地 · 不上传服务器 · 无账号</view>
+
+  <ad wx:if="{{adBanner}}" class="ad" unit-id="{{adBanner}}" ad-type="banner" ad-theme="white"></ad>
+
+  <hang-panel visible="{{panelVisible}}" target="{{target}}" mode="self"
+    bind:close="closePanel" bind:submit="onSubmit" bind:needgold="onNeedGold" />
 </view>
-
-<!-- 5★ 金光闪屏 -->
-<view class="flash {{flashGo?'go':''}}" wx:if="{{flashGo}}"></view>
-
-<!-- 生成结果弹层 -->
-<view class="mask" wx:if="{{resultShow}}" bindtap="closeResult">
-  <view class="result" catchtap="noop">
-    <view wx:if="{{!resultImg}}" class="rendering">🎨 合成中…</view>
-    <image wx:else class="result-img" src="{{resultImg}}" mode="widthFix" />
-    <view class="hint" wx:if="{{resultImg}}">
-      点 <b>保存到相册</b> 后，在微信聊天里点「+」→ 相册 → 选择这张图片发送即可。
-    </view>
-    <view class="row" wx:if="{{resultImg}}">
-      <button class="btn btn-save" bindtap="saveCard">💾 保存到相册</button>
-      <button class="btn btn-redo" bindtap="closeResult">再做一张</button>
-    </view>
-  </view>
-</view>
-
-<!-- 离屏合成画布（隐藏在结果层内） -->
-<canvas type="2d" id="cardCanvas" class="card-canvas {{resultShow?'cv-show':''}}"></canvas>

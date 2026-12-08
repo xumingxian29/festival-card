@@ -1,156 +1,212 @@
 /* ============================================================
-   抽卡引擎 · 小程序移植版（源自 H5 v0.9.0）
-   概率：5★ 6% / 4★ 15% / 3★ 79%；保底 10 出 4★+，30 出 5★
-   storage 键沿用 xmasGacha（H5 与小程序互通口径）
+   新春挂福树 · 引擎（纯前端，零后端）
+   - 本地树状态：挂饰 + 留言 + 署名
+   - 统一开树时刻：到点前留言内容隐藏，到点后可看
+   - 快照编解码：把树压缩进分享路径（20 个挂饰 ≈ 40 字符）
    ============================================================ */
 
-const { ACTIVE_TPLS: TPL_LIBRARY, genWish, santaSay, LUCK } = require('./library.js');
+const CFG = require('./config.js');
+const { ITEMS, SLOTS } = require('./library.js');
 
+const KEY_TREE = 'springTreeV1';
+const KEY_INBOX = 'springInboxV1';
+
+/* ---------- 时钟（测试可注入） ---------- */
+let _clock = null;
+function _testClock(s) { _clock = s || null; }
+function _parse(s) { return new Date(String(s).replace(/-/g, '/')); }
+function now() { return _clock ? _parse(_clock) : new Date(); }
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function dayKey(d) {
+  const t = d || now();
+  return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate());
+}
+
+/* ---------- 开树时刻 ---------- */
+function openTime() { return _parse(CFG.OPEN_AT); }
+function isOpen() { return now().getTime() >= openTime().getTime(); }
+/* 倒计时文案：还有 17 天 / 还有 3 小时 20 分 / 已开树 */
+function countdown() {
+  const diff = openTime().getTime() - now().getTime();
+  if (diff <= 0) return { open: true, d: 0, h: 0, m: 0, text: '已开树' };
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  let text;
+  if (d > 0) text = '还有 ' + d + ' 天';
+  else if (h > 0) text = '还有 ' + h + ' 小时 ' + m + ' 分';
+  else text = '还有 ' + Math.max(1, m) + ' 分钟';
+  return { open: false, d: d, h: h, m: m, text: text };
+}
+
+/* ---------- 工具 ---------- */
 function randPick(n) { return Math.floor(Math.random() * n); }
-
-/* —— 保底状态 —— */
-let GK = { c:0, p4:0, p5:0, got:{} };
-try {
-  const gk = wx.getStorageSync('xmasGacha');
-  if (gk && typeof gk.c === 'number') GK = gk;
-} catch (e) {}
-
-function saveGK() { try { wx.setStorageSync('xmasGacha', GK); } catch (e) {} }
-
-function rollRarity() {
-  GK.c++; GK.p4++; GK.p5++;
-  let r;
-  if (GK.p5 >= 30)      r = 5;
-  else if (GK.p4 >= 10) r = Math.random() < 0.08 ? 5 : 4;
-  else {
-    const x = Math.random();
-    r = x < 0.06 ? 5 : (x < 0.21 ? 4 : 3);
-  }
-  if (r >= 4) GK.p4 = 0;
-  if (r === 5) GK.p5 = 0;
-  saveGK();
-  return r;
-}
-
-function drawFrom(pool, r) {
-  let cand = pool.filter(x => x.r === r);
-  if (!cand.length) cand = pool;
-  return cand[randPick(cand.length)];
-}
-
-/* 一次完整祈愿：返回 { tpl, word, r, isNew, boosted }，连续不重复同模板 */
-function wishOnce(currentTplId, greetingPool, cat) {
-  /* 每日首抽：当日第一抽保底 4★+，并维护连抽天数 */
-  const today = todayStr();
-  let boosted = false;
-  if (GK.lastDay !== today) {
-    boosted = true;
-    GK.streak = (GK.lastYday === yesterdayStr()) ? ((GK.streak || 0) + 1) : 1;
-    GK.lastYday = today;
-    GK.lastDay = today;
-  }
-  const r0 = rollRarity();
-  let r = r0;
-  if (boosted && r < 4) { r = 4; GK.p4 = 0; saveGK(); }
-  /* 连抽满 7 天当日首抽直接 5★（对标瑞幸/抽卡类签到阶梯：R5 融合） */
-  if (boosted && GK.streak > 0 && GK.streak % 7 === 0 && r < 5) { r = 5; GK.p5 = 0; saveGK(); }
-
-  let t = drawFrom(TPL_LIBRARY, r);
-  if (t.id === currentTplId) {
-    const alt = TPL_LIBRARY.filter(x => x.r === r && x.id !== currentTplId);
-    if (alt.length) t = alt[randPick(alt.length)];
-  }
-  /* R9：祝福语随机生成（70% 现场生成 / 30% 精选圣诞句），不再给用户选 */
-  let wordText;
-  if (Math.random() < 0.7) {
-    wordText = genWish(cat);
-  } else {
-    let wpool = greetingPool.filter(w => w.sc === 'xmas');
-    if (!wpool.length) wpool = greetingPool;
-    wordText = drawFrom(wpool, r).t;
-  }
-  const w = { t: wordText, sc: t.sc };
-  const isNew = !GK.got['t' + t.id];
-  GK.got['t' + t.id] = 1;
-  /* R15 同步自 H5：整活卡彩蛋（12%，不影响星级保底）+ 连续非酋计数 */
-  const joker = Math.random() < 0.12;
-  GK.low = (r === 3) ? ((GK.low || 0) + 1) : 0;
-  saveGK();
-  recordPull(t, w, r);
-  return {
-    tpl: t, word: w, r: r, isNew: isNew, boosted: boosted,
-    joker: joker, lowStreak: GK.low,
-    luck: LUCK[r] || LUCK[3],
-    santa: santaSay(r, joker),
-    left4: Math.max(0, 10 - GK.p4)
-  };
-}
-
-/* —— 抽卡记录（对标「历史成就页」：本地留最近 6 抽，可回头再用）—— */
-const RECENT_KEY = 'xmasRecent';
-function recordPull(tpl, word, r) {
-  try {
-    let list = wx.getStorageSync(RECENT_KEY);
-    if (!Array.isArray(list)) list = [];
-    list.unshift({ id: tpl.id, name: tpl.name, r: r, t: word.t, at: Date.now() });
-    if (list.length > 6) list = list.slice(0, 6);
-    wx.setStorageSync(RECENT_KEY, list);
-  } catch (e) {}
-}
-function recentPulls() {
-  try {
-    const list = wx.getStorageSync(RECENT_KEY);
-    if (Array.isArray(list)) return list;
-  } catch (e) {}
-  return [];
-}
-
-function pityText() {
-  const streak = (GK.streak && GK.streak >= 2) ? (' ｜ 🔥 连抽 ' + GK.streak + ' 天') : '';
-  return '已祈愿 ' + GK.c + ' 次 ｜ ' + (10 - GK.p4) + ' 抽内必出 4★+ · ' + (30 - GK.p5) + ' 抽内必出 5★' + streak;
-}
-
-/* —— 每日首抽加成（引流优化 R2：每天回来抽第一把必出 4★+，并累计连抽天数）—— */
-let _clock = null;              // 测试可注入假日期
-function _testClock(s) { _clock = s; }
-function _pad(n) { return n < 10 ? '0' + n : '' + n; }
-function _dayStr(d) { return d.getFullYear() + '-' + _pad(d.getMonth() + 1) + '-' + _pad(d.getDate()); }
-function todayStr() { if (_clock) return _clock; return _dayStr(new Date()); }
-function yesterdayStr() {
-  let d;
-  if (_clock) {
-    const p = _clock.split('-');
-    d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
-  } else {
-    d = new Date();
-  }
-  d.setDate(d.getDate() - 1);
-  /* R15 修复：统一补零格式，避免「2026-01-01 vs 2026-1-1」比较失配导致连抽断档 */
-  return _dayStr(d);
-}
-
-function starStr(r) {
+function randId() {
   let s = '';
-  for (let i = 0; i < r; i++) s += '★';
+  const cs = 'abcdefghijkmnpqrstuvwxyz23456789';
+  for (let i = 0; i < 10; i++) s += cs[randPick(cs.length)];
   return s;
 }
+function idxOf(itemId) {
+  for (let i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === itemId) return i;
+  return -1;
+}
+function itemById(id) { const i = idxOf(id); return i < 0 ? null : ITEMS[i]; }
+/* 清洗署名/留言：去掉标签字符、压掉换行，防注入与版式崩坏 */
+function cleanText(s, max) {
+  let t = String(s == null ? '' : s)
+    .replace(/[<>"'`\\]/g, '')
+    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  const arr = Array.from(t);
+  if (max && arr.length > max) t = arr.slice(0, max).join('');
+  return t;
+}
 
-/* —— 图鉴 —— */
-function bookData() {
-  let got = 0;
-  const cells = TPL_LIBRARY.map(t => {
-    const has = !!GK.got['t' + t.id];
-    if (has) got++;
-    return { id:t.id, name: has ? t.name : '？？？', src:t.src, r:t.r, stars:starStr(t.r), has:has };
-  });
+/* ---------- 本地状态 ---------- */
+function blankTree() {
   return {
-    cells: cells,
-    got: got,
-    total: TPL_LIBRARY.length,
-    allGot: got === TPL_LIBRARY.length,
-    sub: '已点亮 ' + got + ' / ' + TPL_LIBRARY.length +
-         (got === TPL_LIBRARY.length ? ' ｜ 🏆 全图鉴达成 · 心意收藏家！' : ' ｜ 继续抽卡点亮更多贺卡')
+    v: 1,
+    treeId: randId(),
+    owner: '',
+    sign: '',
+    items: [],
+    createdAt: Date.now(),
+    openSeen: false
+  };
+}
+function load() {
+  let s = null;
+  try { s = wx.getStorageSync(KEY_TREE); } catch (e) { s = null; }
+  if (!s || typeof s !== 'object' || !Array.isArray(s.items)) s = blankTree();
+  if (!s.treeId) s.treeId = randId();
+  return s;
+}
+function save(state) {
+  try { wx.setStorageSync(KEY_TREE, state); } catch (e) {}
+  return state;
+}
+
+/* 挂一条祝福：返回 {ok, reason, count} */
+function addWish(state, payload) {
+  const st = state || load();
+  const it = itemById(payload.itemId);
+  if (!it) return { ok: false, reason: '挂饰不存在', count: st.items.length };
+  if (st.items.length >= CFG.MAX_WISHES) return { ok: false, reason: '这棵树挂满啦', count: st.items.length };
+  const text = cleanText(payload.text, CFG.MAX_TEXT);
+  const sign = cleanText(payload.sign, CFG.MAX_SIGN);
+  if (!text) return { ok: false, reason: '写一句再挂上去吧', count: st.items.length };
+  st.items.push({
+    itemId: it.id,
+    text: text,
+    sign: sign,
+    isPrivate: !!payload.isPrivate,
+    from: cleanText(payload.from, CFG.MAX_SIGN),
+    at: Date.now()
+  });
+  save(st);
+  return { ok: true, count: st.items.length, item: st.items[st.items.length - 1] };
+}
+
+/* ---------- 渲染数据：把 items 分配到挂点 ---------- */
+function slotView(state) {
+  const st = state || load();
+  const view = SLOTS.map((s, i) => ({ i: i, x: s.x, y: s.y, id: '', emoji: '', name: '', img: '', count: 0, video: false, gold: false }));
+  st.items.forEach((w, idx) => {
+    const s = view[idx % SLOTS.length];
+    const it = itemById(w.itemId);
+    if (!it) return;
+    s.count += 1;
+    if (!s.emoji) {
+      s.id = it.id;
+      s.emoji = it.emoji;
+      s.name = it.name;
+      s.img = '/assets/items/' + it.id + '.png';
+      s.video = !!it.video;
+      s.gold = !!it.gold;
+    }
+  });
+  return view.filter(s => s.count > 0);
+}
+
+/* 收到的祝福（好友通过链接送回） */
+function loadInbox() {
+  let a = null;
+  try { a = wx.getStorageSync(KEY_INBOX); } catch (e) { a = null; }
+  return Array.isArray(a) ? a : [];
+}
+function pushInbox(entry) {
+  const a = loadInbox();
+  a.unshift(entry);
+  while (a.length > 100) a.pop();
+  try { wx.setStorageSync(KEY_INBOX, a); } catch (e) {}
+  return a;
+}
+function inboxView() {
+  return loadInbox().map(w => {
+    const it = itemById(w.itemId) || { emoji: '🎁', name: '祝福' };
+    return {
+      emoji: it.emoji,
+      name: it.name,
+      img: '/assets/items/' + it.id + '.png',
+      text: w.text,
+      sign: w.sign || '一位朋友',
+      at: w.at || 0,
+      hidden: !isOpen() && !w.isPrivate
+    };
+  });
+}
+
+/* ---------- 快照编解码（分享用） ----------
+   S1.<每个挂饰的库索引 base36，用 . 分隔>
+   例：S1.6.3.1a  → 解析回 3 个挂饰
+   异常一律安全降级为空树，不抛错 */
+function encodeSnapshot(state) {
+  const st = state || load();
+  const codes = st.items.slice(0, 40).map(w => {
+    const i = idxOf(w.itemId);
+    return i < 0 ? '' : i.toString(36);
+  }).filter(Boolean);
+  return 'S1.' + (codes.length ? codes.join('.') : '0');
+}
+function decodeSnapshot(str) {
+  const empty = { ok: false, items: [], count: 0 };
+  if (!str || typeof str !== 'string') return empty;
+  const m = str.match(/^S1\.([0-9a-z.]*)$/);
+  if (!m) return empty;
+  const parts = m[1].split('.').filter(Boolean);
+  const items = [];
+  parts.forEach(p => {
+    const i = parseInt(p, 36);
+    if (!isNaN(i) && i >= 0 && i < ITEMS.length) items.push(ITEMS[i].id);
+  });
+  return { ok: items.length > 0, items: items, count: items.length };
+}
+/* 把快照还原成「渲染用的假 state」 */
+function snapshotState(items) {
+  return {
+    v: 1, treeId: 'snap', owner: '', sign: '', createdAt: 0, openSeen: true,
+    items: (items || []).map(id => ({ itemId: id, text: '', sign: '', isPrivate: false, from: '', at: 0 }))
   };
 }
 
-module.exports = { GK, randPick, rollRarity, drawFrom, wishOnce, pityText, starStr, bookData, saveGK, _testClock, recentPulls };
+/* ---------- 鎏金挂饰解锁（看激励视频 / 未接广告则默认开放） ---------- */
+const KEY_GOLD = 'springGoldV1';
+function goldUnlocked() {
+  if (!CFG.AD.REWARDED) return true;
+  try { return !!wx.getStorageSync(KEY_GOLD); } catch (e) { return false; }
+}
+function unlockGold() {
+  try { wx.setStorageSync(KEY_GOLD, 1); } catch (e) {}
+}
+
+module.exports = {
+  load, save, blankTree, addWish, slotView,
+  countdown, isOpen, openTime,
+  loadInbox, pushInbox, inboxView,
+  encodeSnapshot, decodeSnapshot, snapshotState,
+  itemById, idxOf, cleanText, randPick, randId, dayKey,
+  goldUnlocked, unlockGold,
+  _testClock
+};

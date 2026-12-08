@@ -1,62 +1,43 @@
 {
-  "description": "心意贺卡小程序 · 节日贺卡生成器 · 纯前端零后端",
+  "description": "新春挂福树 · 春节挂饰许愿工具 · 纯前端零后端",
   "packOptions": {
     "ignore": [
-      {
-        "value": "node_modules",
-        "type": "folder"
-      }
+      { "value": "node_modules", "type": "folder" },
+      { "value": "tests", "type": "folder" },
+      { "value": "*.md", "type": "suffix" }
     ],
     "include": []
   },
   "setting": {
     "bundle": false,
-    "userHotReloadPatch": {},
     "urlCheck": true,
     "coverView": true,
-    "lazyloadPlaceholderEnable": false,
+    "es6": true,
+    "postcss": true,
+    "minified": true,
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "checkInvalidKey": true,
+    "ignoreUploadUnusedFiles": true,
+    "uploadWithSourceMap": true,
+    "useIsolateContext": true,
     "useMultiFrameRuntime": true,
     "useApiHook": true,
     "useApiHostProcess": true,
+    "showShadowNodeInWxmlPanel": true,
     "babelSetting": {
       "ignore": [],
       "disablePlugins": [],
       "outputPath": ""
-    },
-    "useIsolateContext": true,
-    "userConfirmedBundleSwitch": false,
-    "packNpmManually": false,
-    "packNpmRelationList": [],
-    "minifyWXSS": true,
-    "showShadowNodeInWxmlPanel": true,
-    "useStaticServer": false,
-    "checkInvalidKey": true,
-    "babel": true,
-    "showES6Compile": true,
-    "useCompilerPlugins": false,
-    "ignoreUploadUnusedFiles": true,
-    "minifyWXML": true,
-    "minified": true,
-    "es6": false,
-    "postcss": false,
-    "compileWorklet": false,
-    "uglifyFileName": false,
-    "uploadWithSourceMap": true,
-    "enhance": false,
-    "localPlugins": false,
-    "disableUseStrict": false,
-    "condition": false,
-    "swc": false,
-    "disableSWC": true
+    }
   },
   "compileType": "miniprogram",
   "libVersion": "3.4.3",
   "appid": "wxfa63da3f700b4315",
-  "projectname": "xinheka",
+  "projectname": "xinchunshu",
   "condition": {},
   "editorSetting": {
     "tabIndent": "insertSpaces",
     "tabSize": 2
-  },
-  "simulatorPluginLibVersion": {}
+  }
 }

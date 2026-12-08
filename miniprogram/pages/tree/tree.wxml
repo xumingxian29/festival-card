@@ -1,0 +1,51 @@
+<view class="page">
+
+  <view class="top">
+    <view class="brand">新 春 挂 福 树</view>
+    <view class="owner">{{ownerName}}的树</view>
+    <view class="chip">{{openLabel}}{{open ? ' · 已开树' : ' · ' + cdText}}</view>
+  </view>
+
+  <view class="tree-wrap">
+    <image class="tree-img" wx:if="{{useTree}}" src="{{treeImg}}" mode="aspectFit" />
+    <view class="tree-fallback" wx:else>
+      <view class="tf-crown">🌳</view>
+    </view>
+
+    <view class="slot" wx:for="{{slots}}" wx:key="i" style="left:{{item.x}}%;top:{{item.y}}%">
+      <image class="slot-img" wx:if="{{item.hasImg}}" src="{{item.img}}" mode="aspectFit"
+        data-id="{{item.id}}" binderror="onImgErr" />
+      <text class="slot-emoji" wx:else>{{item.emoji}}</text>
+      <view class="slot-num" wx:if="{{item.count > 1}}">{{item.count}}</view>
+    </view>
+
+    <view class="tree-empty" wx:if="{{count === 0}}">
+      <view class="te-t">这棵树还在等第一个挂饰</view>
+      <view class="te-s">要不要由你来挂 🧧</view>
+    </view>
+  </view>
+
+  <view class="stat">树上已有 {{count}} 个挂饰</view>
+
+  <!-- 挂完之后：送回祝福 / 也种一棵 -->
+  <block wx:if="{{given}}">
+    <view class="done">
+      <view class="done-ico">{{givenEmoji}}</view>
+      <view class="done-t">「{{givenName}}」已经挂上去了</view>
+      <view class="done-s">把祝福送回去，TA 打开就能收到 🧧</view>
+    </view>
+    <view class="btns">
+      <button class="btn-main" open-type="share">📮 把祝福送给 TA</button>
+      <button class="btn-ghost" bindtap="goMine">🌱 我也种一棵</button>
+    </view>
+  </block>
+  <view class="btns" wx:else>
+    <button class="btn-main" bindtap="openPanel">🧧 给 TA 挂个祝福</button>
+    <button class="btn-ghost" bindtap="goMine">🌱 我也种一棵</button>
+  </view>
+
+  <view class="footer">全部数据存在你的手机本地 · 不上传服务器 · 无账号</view>
+
+  <hang-panel visible="{{panelVisible}}" target="{{ownerName}}" mode="friend"
+    bind:close="closePanel" bind:submit="onSubmit" bind:needgold="closePanel" />
+</view>

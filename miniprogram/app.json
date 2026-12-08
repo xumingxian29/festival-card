@@ -1,14 +1,14 @@
 {
   "pages": [
     "pages/home/home",
-    "pages/receive/receive"
+    "pages/tree/tree"
   ],
   "window": {
-    "navigationBarTitleText": "节日贺卡生成器",
-    "navigationBarBackgroundColor": "#f4f1ec",
-    "navigationBarTextStyle": "black",
-    "backgroundColor": "#f4f1ec",
-    "backgroundTextStyle": "light"
+    "navigationBarTitleText": "新春挂福树",
+    "navigationBarBackgroundColor": "#7c1d16",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#7c1d16",
+    "backgroundTextStyle": "dark"
   },
   "sitemapLocation": "sitemap.json",
   "lazyCodeLoading": "requiredComponents"

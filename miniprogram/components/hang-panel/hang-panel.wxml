@@ -1,0 +1,65 @@
+<!-- 挂祝福面板：底部抽屉 -->
+<view class="hp-mask" wx:if="{{visible}}" catchtap="close" catchtouchmove="noop">
+  <view class="hp-sheet" catchtap="noop">
+
+    <view class="hp-head">
+      <view class="hp-title">给{{target}}挂个祝福</view>
+      <view class="hp-close" catchtap="close">×</view>
+    </view>
+
+    <!-- 分类 -->
+    <scroll-view class="hp-cats" scroll-x enable-flex show-scrollbar="{{false}}">
+      <view class="hp-cat {{item.key === activeCat ? 'sel' : ''}}" wx:for="{{cats}}" wx:key="key"
+        data-key="{{item.key}}" catchtap="switchCat">{{item.name}}</view>
+    </scroll-view>
+
+    <!-- 挂饰网格 -->
+    <scroll-view class="hp-grid" scroll-y>
+      <view class="hp-cells">
+        <view class="hp-cell {{it.sel ? 'sel' : ''}} {{it.locked ? 'locked' : ''}}"
+          wx:for="{{items}}" wx:for-item="it" wx:key="id"
+          data-id="{{it.id}}" catchtap="pickItem">
+          <view class="hp-badge gold" wx:if="{{it.gold}}">鎏金</view>
+          <view class="hp-badge" wx:elif="{{it.video}}">动效</view>
+          <image class="hp-img" wx:if="{{useImages}}" src="{{it.img}}" mode="aspectFit" />
+          <text class="hp-emoji" wx:else>{{it.emoji}}</text>
+          <text class="hp-name">{{it.name}}</text>
+          <view class="hp-check" wx:if="{{it.sel}}">✓</view>
+          <view class="hp-lock" wx:if="{{it.locked}}">🔒</view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 引导问题 -->
+    <view class="hp-q">
+      <text class="hp-q-icon">💬</text>
+      <text class="hp-q-text">{{question}}</text>
+      <view class="hp-q-btn" catchtap="newQuestion">换个问题</view>
+    </view>
+
+    <!-- 输入 -->
+    <view class="hp-input">
+      <textarea class="hp-ta" value="{{text}}" maxlength="{{maxText}}" placeholder="想对 TA 说点什么"
+        placeholder-class="hp-ph" bindinput="onInput" auto-height show-confirm-bar="{{false}}" />
+      <view class="hp-input-foot">
+        <view class="hp-rand" catchtap="randomLine">🎲 随机一句</view>
+        <text class="hp-count">{{count}}/{{maxText}}</text>
+      </view>
+    </view>
+
+    <!-- 只给TA看 + 署名 -->
+    <view class="hp-foot">
+      <view class="hp-priv" catchtap="togglePrivate">
+        <view class="hp-box {{isPrivate ? 'on' : ''}}">{{isPrivate ? '✓' : ''}}</view>
+        <text class="hp-priv-t">只给 TA 看</text>
+      </view>
+      <view class="hp-sign">
+        <text class="hp-sign-l">署名：</text>
+        <input class="hp-sign-i" value="{{sign}}" maxlength="{{maxSign}}" placeholder="默认用昵称"
+          placeholder-class="hp-ph" bindinput="onSign" />
+      </view>
+    </view>
+
+    <button class="hp-submit" catchtap="submit">挂 上 去</button>
+  </view>
+</view>

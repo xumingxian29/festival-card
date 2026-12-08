@@ -1,7 +1,15 @@
-/* 心意贺卡小程序 · 全局样式 */
 page {
-  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-  background: #f4f1ec;
-  color: #2b2118;
-  font-size: 28rpx;
+  background: #7c1d16;
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
+
+button {
+  padding: 0;
+  margin: 0;
+  background: none;
+  line-height: normal;
+}
+button::after { border: none; }
+
+text, view, input, textarea { box-sizing: border-box; }

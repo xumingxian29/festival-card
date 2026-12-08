@@ -1,8 +1,8 @@
 {
-  "desc": "纯本地工具类小程序，无搜索需求",
+  "desc": "微信小程序页面索引配置",
   "rules": [
     {
-      "action": "disallow",
+      "action": "allow",
       "page": "*"
     }
   ]
