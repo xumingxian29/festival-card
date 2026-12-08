@@ -19,7 +19,8 @@ Page({
     useImages: CFG.USE_ITEM_IMAGES,
     useTree: CFG.USE_TREE_IMAGE,
     treeImg: CFG.TREE_IMAGE,
-    failed: {}
+    failed: {},
+    zoom: null
   },
 
   onLoad(options) {
@@ -59,6 +60,29 @@ Page({
       this.setData({ slots: this.buildSlots(engine.snapshotState(this._items)) });
     });
   },
+
+  /* 点挂饰 → 放大查看 */
+  tapSlot(e) {
+    const idx = parseInt(e.currentTarget.dataset.idx, 10);
+    const s = (this.data.slots || [])[idx];
+    if (!s || (!s.emoji && !s.name)) return;
+    this.setData({
+      zoom: {
+        hasImg: !!s.hasImg,
+        img: s.img || '',
+        emoji: s.emoji || '',
+        name: s.name || '',
+        count: s.count || 1
+      }
+    });
+    wx.vibrateShort && wx.vibrateShort({ type: 'light' });
+  },
+
+  closeZoom() {
+    this.setData({ zoom: null });
+  },
+
+  noop() {},
 
   openPanel() {
     track.track('friendPanelOpen');

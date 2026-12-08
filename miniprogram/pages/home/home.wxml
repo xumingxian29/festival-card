@@ -19,7 +19,8 @@
       <view class="tf-crown">🌳</view>
     </view>
 
-    <view class="slot" wx:for="{{slots}}" wx:key="i" style="left:{{item.x}}%;top:{{item.y}}%">
+    <view class="slot" wx:for="{{slots}}" wx:key="i" style="left:{{item.x}}%;top:{{item.y}}%"
+      data-idx="{{index}}" bindtap="tapSlot">
       <image class="slot-img" wx:if="{{item.hasImg}}" src="{{item.img}}" mode="aspectFit"
         data-id="{{item.id}}" binderror="onImgErr" />
       <text class="slot-emoji" wx:else>{{item.emoji}}</text>
@@ -32,7 +33,7 @@
     </view>
   </view>
 
-  <view class="stat">已挂 {{count}} 个挂饰</view>
+  <view class="stat">已挂 {{count}} 个挂饰<text class="stat-tip" wx:if="{{count > 0}}"> · 点挂饰可放大看</text></view>
 
   <!-- 主操作 -->
   <view class="btns">
@@ -61,4 +62,17 @@
 
   <hang-panel visible="{{panelVisible}}" target="{{target}}" mode="self"
     bind:close="closePanel" bind:submit="onSubmit" bind:needgold="onNeedGold" />
+
+  <!-- 点挂饰 → 放大查看 -->
+  <view class="zoom" wx:if="{{zoom}}" bindtap="closeZoom">
+    <view class="zoom-card" catchtap="noop">
+      <view class="zoom-hd">挂在这棵树上的祝福</view>
+      <image class="zoom-img" wx:if="{{zoom.hasImg}}" src="{{zoom.img}}" mode="aspectFit" />
+      <text class="zoom-emoji" wx:else>{{zoom.emoji}}</text>
+      <view class="zoom-name">{{zoom.name || '祝福挂饰'}}</view>
+      <view class="zoom-sub" wx:if="{{zoom.count > 1}}">这个位置叠了 {{zoom.count}} 个祝福</view>
+      <view class="zoom-sub" wx:else>祝福挂在这棵树上，一直亮到除夕</view>
+      <button class="zoom-close" catchtap="closeZoom">收 起</button>
+    </view>
+  </view>
 </view>

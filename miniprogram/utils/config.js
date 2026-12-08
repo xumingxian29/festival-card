@@ -13,9 +13,9 @@ module.exports = {
   OPEN_LABEL: '除夕 20:00 拆开',
 
   /* 素材开关：图片已放入 assets，默认开启；缺图时自动回退 emoji */
-  USE_ITEM_IMAGES: true,    // 挂饰用 /assets/items/{id}.png（只有 12 张羊年贴纸，其余回退 emoji）
-  USE_TREE_IMAGE: true,     // 树用 assets/tree/tree.jpg
-  TREE_IMAGE: '/assets/tree/tree.jpg',
+  USE_ITEM_IMAGES: true,    // 挂饰用 /assets/items/{id}.webp（只有 12 张羊年贴纸，其余回退 emoji）
+  USE_TREE_IMAGE: true,     // 树用 assets/tree/tree.webp
+  TREE_IMAGE: '/assets/tree/tree.webp',
 
   /* 单机模式开关：
      true  = 只做自己的树（无邀请入口、无收件箱），纯许愿/装饰工具，个人主体最稳

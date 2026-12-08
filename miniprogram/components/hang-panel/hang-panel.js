@@ -62,7 +62,7 @@ Component({
         emoji: it.emoji,
         gold: !!it.gold,
         video: !!it.video,
-        img: '/assets/items/' + it.id + '.png',
+        img: '/assets/items/' + it.id + '.webp',
         hasImg: CFG.USE_ITEM_IMAGES && hasImg(it.id),
         sel: it.id === sel,
         locked: !!it.gold && !goldOk

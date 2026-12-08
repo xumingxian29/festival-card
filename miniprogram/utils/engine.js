@@ -122,7 +122,7 @@ function slotView(state) {
       s.id = it.id;
       s.emoji = it.emoji;
       s.name = it.name;
-      s.img = '/assets/items/' + it.id + '.png';
+      s.img = '/assets/items/' + it.id + '.webp';
       s.hasImg = hasImg(it.id);
       s.video = !!it.video;
       s.gold = !!it.gold;
@@ -150,7 +150,7 @@ function inboxView() {
     return {
       emoji: it.emoji,
       name: it.name,
-      img: '/assets/items/' + it.id + '.png',
+      img: '/assets/items/' + it.id + '.webp',
       text: w.text,
       sign: w.sign || '一位朋友',
       at: w.at || 0,

@@ -22,7 +22,8 @@ Page({
     adBanner: CFG.AD.BANNER,
     soloMode: CFG.SOLO_MODE,
     avatar: '',
-    failed: {}
+    failed: {},
+    zoom: null
   },
 
   onLoad(options) {
@@ -92,6 +93,31 @@ Page({
     failed[id] = 1;
     this.setData({ failed: failed }, () => this.refresh());
   },
+
+  /* 点树上的挂饰 → 放大查看（图片/emoji 都支持） */
+  tapSlot(e) {
+    const idx = parseInt(e.currentTarget.dataset.idx, 10);
+    const s = (this.data.slots || [])[idx];
+    if (!s || (!s.emoji && !s.name)) return;
+    track.track('slotZoom');
+    this.setData({
+      zoom: {
+        hasImg: !!s.hasImg,
+        img: s.img || '',
+        emoji: s.emoji || '',
+        name: s.name || '',
+        count: s.count || 1
+      }
+    });
+    wx.vibrateShort && wx.vibrateShort({ type: 'light' });
+  },
+
+  closeZoom() {
+    this.setData({ zoom: null });
+  },
+
+  /* 阻止弹层内部点击穿透到遮罩 */
+  noop() {},
 
   /* 改树的名字（署名沿用上次） */
   editName() {

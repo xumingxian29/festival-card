@@ -51,6 +51,32 @@ console.log('\n== 2. 分类 / 挂点 / 文案池 ==');
 ok(lib.CATS.length === 5 && lib.CATS[0].key === 'all', '分类 tab 五个，首项为「全部」');
 ok(lib.SLOTS.length >= 18, '树上挂点 ≥18（实际 ' + lib.SLOTS.length + '）');
 ok(lib.SLOTS.every(s => s.x > 0 && s.x < 100 && s.y >= 0 && s.y < 100), '挂点坐标都在容器内');
+
+/* ---- 三角形挂点布局（贴合树冠：上窄下宽） ---- */
+{
+  const rows = {};
+  lib.SLOTS.forEach(s => { (rows[s.y] = rows[s.y] || []).push(s.x); });
+  const ys = Object.keys(rows).map(Number).sort((a, b) => a - b);   // 由上到下
+  const widths = ys.map(y => rows[y].length);
+  ok(widths.length >= 4, '挂点至少分 ' + widths.length + ' 层（' + widths.join('/') + '）');
+  ok(widths.every((w, i) => i === 0 || w > widths[i - 1]), '自上而下每层挂点数递增（' + widths.join(' < ') + '）= 上窄下宽三角形');
+  ok(widths[0] <= 3 && widths[widths.length - 1] >= 5, '树尖窄、树底宽（顶层 ' + widths[0] + '，底层 ' + widths[widths.length - 1] + '）');
+  /* 每层左右基本对称（中心偏差 ≤ 6%） */
+  const symOk = ys.every(y => {
+    const xs = rows[y].slice().sort((a, b) => a - b);
+    let d = 0;
+    xs.forEach((x, i) => { d = Math.max(d, Math.abs(x + xs[xs.length - 1 - i] - 100)); });
+    return d <= 6;
+  });
+  ok(symOk, '每层挂点左右对称（偏差 ≤6%）');
+  /* 挂载顺序：底层先挂，且每层从中线向两侧铺开 */
+  const firstRowY = lib.SLOTS[0].y;
+  const firstRowCount = lib.SLOTS.filter(s => s.y === firstRowY).length;
+  ok(firstRowY === ys[ys.length - 1], '第一个祝福落在最宽一层（y=' + firstRowY + '%），不是树尖');
+  const fx = lib.SLOTS.slice(0, firstRowCount).map(s => Math.abs(s.x - 50));
+  ok(fx[0] === Math.min.apply(null, fx), '第一个挂点最靠近中线（|x-50|=' + fx[0] + '%）');
+  ok(Math.abs(lib.SLOTS[0].x + lib.SLOTS[1].x - 100) <= 2, '前两个挂点成对居中（' + lib.SLOTS[0].x + '%/' + lib.SLOTS[1].x + '%）');
+}
 ok(lib.QUESTIONS.length >= 10, '引导问题 ≥10 条');
 ok(lib.LINES.length >= 20, '随机祝福句 ≥20 条');
 ok(new Set(lib.LINES).size === lib.LINES.length, '祝福句无重复');
@@ -98,7 +124,7 @@ console.log('\n== 5. 挂点分配 ==');
   engine.addWish(st, { itemId: 'hongbao', text: 'a', sign: '' });
   const v1 = engine.slotView(st);
   ok(v1.length === 1 && v1[0].emoji === '🧧', '1 个挂饰渲染 1 个挂点');
-  ok(v1[0].id === 'hongbao' && v1[0].img === '/assets/items/hongbao.png', '挂点带 id 与图片路径');
+  ok(v1[0].id === 'hongbao' && v1[0].img === '/assets/items/hongbao.webp', '挂点带 id 与图片路径');
   for (let i = 0; i < 21; i++) engine.addWish(st, { itemId: 'denglong', text: 'b', sign: '' });
   const v2 = engine.slotView(st);
   ok(v2.length === lib.SLOTS.length, '超过挂点数量后开始叠加（' + v2.length + ' 个挂点）');
@@ -327,7 +353,7 @@ console.log('\n== 14. 素材接入（12 张羊年贴纸 + 树图） ==');
 
   let miss = [], size = 0;
   lib.IMG_IDS.forEach(id => {
-    const f = path.join(itemDir, id + '.png');
+    const f = path.join(itemDir, id + '.webp');
     if (!fs.existsSync(f)) { miss.push(id); return; }
     const b = fs.statSync(f).size;
     size += b;
@@ -335,7 +361,7 @@ console.log('\n== 14. 素材接入（12 张羊年贴纸 + 树图） ==');
   });
   ok(miss.length === 0, '12 张挂饰图齐全且单张 <120KB' + (miss.length ? '：缺 ' + miss.join(',') : ''));
 
-  const tree = path.join(root, 'assets/tree/tree.jpg');
+  const tree = path.join(root, 'assets/tree/tree.webp');
   ok(fs.existsSync(tree) && fs.statSync(tree).size < 220 * 1024, '树图存在且 <220KB（' + Math.round(fs.statSync(tree).size / 1024) + 'KB）');
 
   /* 主包体积：严格按 project.config.json 的 packOptions.ignore 模拟打包含义
@@ -376,7 +402,7 @@ console.log('\n== 14. 素材接入（12 张羊年贴纸 + 树图） ==');
   /* 设计稿与备份目录不能被算进主包（本轮体积治理的核心） */
   ok(!packedFiles.some(f => f.rel.indexOf('原始风格备份/') === 0), '设计稿备份目录已排除出主包');
   ok(!packedFiles.some(f => /\.zip$/i.test(f.rel)), '压缩包已排除出主包');
-  ok(packedFiles.some(f => f.rel === 'assets/tree/tree.jpg'), '树图仍在主包内（未被误排除）');
+  ok(packedFiles.some(f => f.rel === 'assets/tree/tree.webp'), '树图仍在主包内（未被误排除）');
   ok(packedFiles.some(f => f.rel.indexOf('assets/items/') === 0), '挂饰图仍在主包内（未被误排除）');
 
   /* 挂点渲染时带 hasImg */
@@ -384,7 +410,7 @@ console.log('\n== 14. 素材接入（12 张羊年贴纸 + 树图） ==');
   const st = engine.load();
   engine.addWish(st, { itemId: 'yangbainian', text: 'x', sign: '' });
   const v = engine.slotView(st);
-  ok(v[0].hasImg === true && v[0].img.indexOf('yangbainian.png') > 0, '挂点渲染使用羊年贴纸图');
+  ok(v[0].hasImg === true && v[0].img.indexOf('yangbainian.webp') > 0, '挂点渲染使用羊年贴纸图');
 
   const st2 = engine.blankTree();
   engine.addWish(st2, { itemId: 'hongbao', text: 'x', sign: '' });
@@ -395,6 +421,53 @@ console.log('\n== 14. 素材接入（12 张羊年贴纸 + 树图） ==');
   const yang = lib.ITEMS.slice(42);
   ok(yang.every(i => cats.indexOf(i.cat) >= 0), '12 个羊年挂饰分类合法');
   ok(yang.every(i => /^[a-z]+$/.test(i.id)), '羊年挂饰 id 与文件名一致（小写字母）');
+}
+
+console.log('\n== 15. 挂饰放大查看（点树上的挂饰） ==');
+{
+  const fs = require('fs');
+  const path2 = require('path');
+  const root2 = path2.join(__dirname, '..');
+  const read = p => fs.readFileSync(path2.join(root2, p), 'utf8');
+  const homeWxml = read('pages/home/home.wxml');
+  const homeJs = read('pages/home/home.js');
+  const homeWxss = read('pages/home/home.wxss');
+  const treeWxml = read('pages/tree/tree.wxml');
+  const treeJs = read('pages/tree/tree.js');
+  const treeWxss = read('pages/tree/tree.wxss');
+
+  /* 首页 */
+  ok(/bindtap="tapSlot"/.test(homeWxml) && /data-idx="\{\{index\}\}"/.test(homeWxml), '首页挂点可点击且带索引');
+  ok(/tapSlot\(e\)/.test(homeJs) && /closeZoom\(\)/.test(homeJs), '首页有 tapSlot / closeZoom');
+  ok(/zoom:\s*null/.test(homeJs), '首页 data 含 zoom 初值');
+  ok(/hasImg:\s*!!s\.hasImg/.test(homeJs) && /count:\s*s\.count \|\| 1/.test(homeJs), '放大对象含图片/计数（叠挂也能看）');
+  ok(/catchtap="noop"/.test(homeWxml) && /noop\(\)\s*\{\s*\}/.test(homeJs), '弹层内部阻止穿透（noop）');
+  ok(/class="zoom"/.test(homeWxml) && /zoom-emoji/.test(homeWxml), 'emoji 挂饰也能放大（非图片兜底）');
+  ok(/\.zoom-img[\s\S]{0,80}width:\s*400rpx/.test(homeWxss), '放大图尺寸 400rpx');
+  ok(/\.zoom\s*\{[\s\S]{0,120}position:\s*fixed/.test(homeWxss), '放大层为全屏遮罩');
+
+  /* 好友树页 */
+  ok(/bindtap="tapSlot"/.test(treeWxml) && /tapSlot\(e\)/.test(treeJs), '好友树页同样可点击放大');
+  ok(/zoom:\s*null/.test(treeJs) && /class="zoom"/.test(treeWxml), '好友树页放大层已接');
+  ok(/\.zoom-card/.test(treeWxss), '好友树页放大样式齐全');
+
+  /* 提示文案 */
+  ok(/点挂饰可放大看/.test(homeWxml), '首页有「点挂饰可放大看」提示');
+
+  /* 行为模拟：点挂饰 → zoom 有值；点收起 → 置空 */
+  const page = {
+    data: { slots: [{ x: 50, y: 50, emoji: '🧧', name: '红包', count: 3, hasImg: false, img: '' }], zoom: null },
+    setData(o) { Object.assign(this.data, o); },
+    tapSlot: new Function('e', 'const p=this;' + homeJs.match(/tapSlot\(e\)\s*\{([\s\S]*?)\n  \},/)[1]
+      .replace(/track\.track\([^)]*\);?/, '')
+      .replace(/wx\.vibrateShort[^;]*;/, '')
+      .replace(/this\./g, 'p.')),
+    closeZoom: new Function('this.setData({ zoom: null });')
+  };
+  page.tapSlot({ currentTarget: { dataset: { idx: 0 } } });
+  ok(page.data.zoom && page.data.zoom.name === '红包' && page.data.zoom.count === 3 && page.data.zoom.emoji === '🧧', '点挂饰后 zoom 数据正确');
+  page.closeZoom.call(page);
+  ok(page.data.zoom === null, '收起后 zoom 被清空');
 }
 
 console.log('');
