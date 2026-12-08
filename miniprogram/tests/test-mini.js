@@ -338,20 +338,46 @@ console.log('\n== 14. 素材接入（12 张羊年贴纸 + 树图） ==');
   const tree = path.join(root, 'assets/tree/tree.jpg');
   ok(fs.existsSync(tree) && fs.statSync(tree).size < 220 * 1024, '树图存在且 <220KB（' + Math.round(fs.statSync(tree).size / 1024) + 'KB）');
 
-  const assetsSize = size + fs.statSync(tree).size;
-  const codeSize = (() => {
-    let t = 0;
-    (function walk(d) {
-      fs.readdirSync(d).forEach(f => {
-        const p = path.join(d, f);
-        if (fs.statSync(p).isDirectory()) { if (f !== 'assets' && f !== 'tests') walk(p); }
-        else if (f !== 'README.md') t += fs.statSync(p).size;
-      });
-    })(root);
-    return t;
-  })();
-  const total = assetsSize + codeSize;
-  ok(total < 2 * 1024 * 1024, '包体估算 ' + Math.round(total / 1024) + 'KB < 2048KB');
+  /* 主包体积：严格按 project.config.json 的 packOptions.ignore 模拟打包含义
+     验收标准：① 主包 < 1.5MB  ② 单个图片/音频 ≤ 200KB */
+  const packCfg = JSON.parse(fs.readFileSync(path.join(root, 'project.config.json'), 'utf8'));
+  const igRules = ((packCfg.packOptions && packCfg.packOptions.ignore) || [])
+    .map(r => ({ v: String(r.value || '').replace(/^\.?\//, ''), t: r.type || 'file' }));
+  const hitIgnore = rel => {
+    const segs = rel.split('/');
+    return igRules.some(r => {
+      if (!r.v) return false;
+      if (r.t === 'folder') return segs[0] === r.v || rel.startsWith(r.v + '/');
+      if (r.t === 'file') return rel === r.v;
+      if (r.t === 'suffix') return rel.slice(-r.v.length) === r.v;
+      if (r.t === 'prefix') return rel.startsWith(r.v);
+      if (r.t === 'regexp') { try { return new RegExp(r.v).test(rel); } catch (e) { return false; } }
+      return false;
+    });
+  };
+  const packedFiles = [];
+  (function walk(d) {
+    fs.readdirSync(d).forEach(f => {
+      if (f === '.git' || f === 'node_modules') return;
+      const p = path.join(d, f);
+      const rel = path.relative(root, p).split(path.sep).join('/');
+      if (fs.statSync(p).isDirectory()) { walk(p); return; }
+      if (!hitIgnore(rel)) packedFiles.push({ rel, size: fs.statSync(p).size });
+    });
+  })(root);
+  const total = packedFiles.reduce((s, f) => s + f.size, 0);
+  ok(total < 1.5 * 1024 * 1024, '主包 ' + (total / 1024).toFixed(0) + 'KB < 1.5MB（' + packedFiles.length + ' 个文件）');
+
+  const MEDIA_RE = /\.(png|jpe?g|gif|webp|svg|bmp|mp3|m4a|wav|aac|ogg)$/i;
+  const bigMedia = packedFiles.filter(f => MEDIA_RE.test(f.rel) && f.size > 200 * 1024);
+  ok(bigMedia.length === 0, '计入主包的图片/音频均 ≤200KB' +
+    (bigMedia.length ? '，超限：' + bigMedia.map(f => f.rel + '(' + Math.round(f.size / 1024) + 'K)').join(', ') : ''));
+
+  /* 设计稿与备份目录不能被算进主包（本轮体积治理的核心） */
+  ok(!packedFiles.some(f => f.rel.indexOf('原始风格备份/') === 0), '设计稿备份目录已排除出主包');
+  ok(!packedFiles.some(f => /\.zip$/i.test(f.rel)), '压缩包已排除出主包');
+  ok(packedFiles.some(f => f.rel === 'assets/tree/tree.jpg'), '树图仍在主包内（未被误排除）');
+  ok(packedFiles.some(f => f.rel.indexOf('assets/items/') === 0), '挂饰图仍在主包内（未被误排除）');
 
   /* 挂点渲染时带 hasImg */
   delete store['springTreeV1'];

@@ -2,9 +2,138 @@
   "description": "新春挂福树 · 春节挂饰许愿工具 · 纯前端零后端",
   "packOptions": {
     "ignore": [
-      { "value": "node_modules", "type": "folder" },
-      { "value": "tests", "type": "folder" },
-      { "value": "*.md", "type": "suffix" }
+      {
+        "value": "node_modules",
+        "type": "folder"
+      },
+      {
+        "value": "tests",
+        "type": "folder"
+      },
+      {
+        "value": "*.md",
+        "type": "suffix"
+      },
+      {
+        "value": "原始风格备份",
+        "type": "folder"
+      },
+      {
+        "value": "压缩版",
+        "type": "folder"
+      },
+      {
+        "value": "design-refs",
+        "type": "folder"
+      },
+      {
+        "value": ".zip",
+        "type": "suffix"
+      },
+      {
+        "value": ".rar",
+        "type": "suffix"
+      },
+      {
+        "value": ".7z",
+        "type": "suffix"
+      },
+      {
+        "value": ".bak",
+        "type": "suffix"
+      },
+      {
+        "value": "01_春节通用_主界面9x16.png",
+        "type": "file"
+      },
+      {
+        "value": "02_春节通用_贴纸合集1x1.png",
+        "type": "file"
+      },
+      {
+        "value": "03_春节通用_许愿树背景9x16.png",
+        "type": "file"
+      },
+      {
+        "value": "04_羊年版_主界面9x16.png",
+        "type": "file"
+      },
+      {
+        "value": "05_羊年版_贴纸合集1x1.png",
+        "type": "file"
+      },
+      {
+        "value": "06_羊年版_玩梗分类页.png",
+        "type": "file"
+      },
+      {
+        "value": "07_羊年版_新春好运分类页.png",
+        "type": "file"
+      },
+      {
+        "value": "08_羊年版_经典分类页.png",
+        "type": "file"
+      },
+      {
+        "value": "09_羊年版_主界面3x4.png",
+        "type": "file"
+      },
+      {
+        "value": "10_羊年版_主界面16x9.png",
+        "type": "file"
+      },
+      {
+        "value": "11_羊年贴纸_01小羊拜年.png",
+        "type": "file"
+      },
+      {
+        "value": "12_羊年贴纸_02三羊开泰.png",
+        "type": "file"
+      },
+      {
+        "value": "13_羊年贴纸_03喜气羊羊.png",
+        "type": "file"
+      },
+      {
+        "value": "14_羊年贴纸_04羊羊得意.png",
+        "type": "file"
+      },
+      {
+        "value": "15_羊年贴纸_05羊眉吐气.png",
+        "type": "file"
+      },
+      {
+        "value": "16_羊年贴纸_06发羊财.png",
+        "type": "file"
+      },
+      {
+        "value": "17_羊年贴纸_07咩有烦恼.png",
+        "type": "file"
+      },
+      {
+        "value": "18_羊年贴纸_08羊帆起航.png",
+        "type": "file"
+      },
+      {
+        "value": "19_羊年贴纸_09羊年大吉.png",
+        "type": "file"
+      },
+      {
+        "value": "20_羊年贴纸_10好运羊羊.png",
+        "type": "file"
+      },
+      {
+        "value": "21_羊年贴纸_11领头羊.png",
+        "type": "file"
+      },
+      {
+        "value": "22_羊年贴纸_12羊光灿烂.png",
+        "type": "file"
+      },
+      {
+        "value": "project.private.config.json",
+        "type": "file"
+      }
     ],
     "include": []
   },
@@ -29,7 +158,18 @@
       "ignore": [],
       "disablePlugins": [],
       "outputPath": ""
-    }
+    },
+    "compileWorklet": false,
+    "uglifyFileName": false,
+    "enhance": false,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "useCompilerPlugins": false,
+    "condition": false,
+    "swc": false,
+    "disableSWC": true
   },
   "compileType": "miniprogram",
   "libVersion": "3.4.3",
@@ -39,5 +179,6 @@
   "editorSetting": {
     "tabIndent": "insertSpaces",
     "tabSize": 2
-  }
+  },
+  "simulatorPluginLibVersion": {}
 }
