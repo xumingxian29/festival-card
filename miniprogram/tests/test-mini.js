@@ -484,6 +484,83 @@ console.log('\n== 15. 挂饰放大查看（点树上的挂饰） ==');
   ok(page.data.zoom === null, '收起后 zoom 被清空');
 }
 
+console.log('\n== 16. 头像戴帽编辑器（P1-3） ==');
+{
+  const fs2 = require('fs');
+  const path3 = require('path');
+  const root3 = path3.join(__dirname, '..');
+  const H = require('../utils/hatcanvas.js');
+  const hats = require('../utils/hats.js');
+
+  /* 目录 */
+  ok(hats.CATS.length === 5 && hats.CATS[0].key === 'all', '分类 5 个，首项「全部」');
+  ok(hats.HATS.length >= 15, '贴纸 ' + hats.HATS.length + ' 款');
+  ok(hats.HATS.every(h => /^[a-z]+$/.test(h.id)), '贴纸 id 全小写字母（文件名可直接对应）');
+  ok(new Set(hats.HATS.map(h => h.id)).size === hats.HATS.length, '贴纸 id 无重复');
+  ok(hats.HATS.filter(h => h.frame).length >= 3, '相框类贴纸 ≥3 款（不可拖动）');
+  ok(hats.byCat('hot').every(h => h.hot) && hats.byCat('all').length === hats.HATS.length, '热门/全部筛选正确');
+
+  /* 变换数学 */
+  ok(H.clampScale(0.01) === H.MIN_S && H.clampScale(99) === H.MAX_S, '缩放夹取在 0.25~3');
+  ok(H.clampScale('abc') === 1, '缩放入参异常回落到 1');
+  ok(H.normDeg(200) === -160 && H.normDeg(-200) === 160 && H.normDeg(720) === 0, '角度归一化到 ±180');
+
+  const base = 300 * 0.42;
+  const s1 = { id: 'a', x: 0.5, y: 0.5, s: 1, r: 0, flip: false, frame: false };
+  const s2 = { id: 'b', x: 0.5, y: 0.5, s: 1, r: 0, flip: false, frame: false };
+  ok(H.hitTest([s1], 150, 150, base, 300) === 0, '点在贴纸中心命中');
+  ok(H.hitTest([s1], 20, 20, base, 300) === -1, '点在空白处不命中');
+  ok(H.hitTest([s1, s2], 150, 150, base, 300) === 1, '重叠时命中上层（数组末尾）');
+
+  const mv = H.moveTo({ x: 0, y: 0 }, -100, 900, 300);
+  ok(mv.x >= -0.1 && mv.x <= 1.1 && mv.y <= 1.1, '拖动坐标被限制在画布附近（防飞出）');
+
+  const two = { x: 0.5, y: 0.5, s: 1, r: 0 };
+  H.twoFinger(two, [{ x: 100, y: 100 }, { x: 200, y: 100 }], [{ x: 80, y: 100 }, { x: 240, y: 100 }]);
+  ok(Math.abs(two.s - 1.6) < 0.02, '双指拉开放大（距离 100→160 ≈ 1.6 倍，实测 ' + two.s.toFixed(2) + '）');
+  const rot = { x: 0.5, y: 0.5, s: 1, r: 0 };
+  H.twoFinger(rot, [{ x: 100, y: 100 }, { x: 200, y: 100 }], [{ x: 150, y: 50 }, { x: 150, y: 150 }]);
+  ok(Math.abs(rot.r - 90) < 1, '双指旋转 90°（实测 ' + rot.r.toFixed(1) + '）');
+  const tiny = { s: 1, r: 0 };
+  H.twoFinger(tiny, [{ x: 0, y: 0 }, { x: 5, y: 0 }], [{ x: 0, y: 0 }, { x: 200, y: 0 }]);
+  ok(tiny.s === 1, '双指间距过小不误判缩放');
+
+  const arr = ['a', 'b', 'c'];
+  ok(H.bringToFront(arr, 0).join('') === 'bca', '置顶：数组末尾即最上层');
+  ok(H.sendToBack(arr, 2).join('') === 'cab', '置底：移到数组首位');
+  ok(arr.join('') === 'abc', '图层操作不改原数组');
+  ok(H.bringToFront(arr, -1).join('') === 'abc', '越界索引不报错');
+
+  const rs = H.resetSticker({ x: 0.1, y: 0.1, s: 2.4, r: 60, flip: true });
+  ok(rs.x === 0.5 && rs.s === 1 && rs.r === 0 && rs.flip === false, '复位回到中心、原始缩放、不旋转不翻转');
+  const fr = H.makeSticker({ id: 'k', frame: true }, 300);
+  ok(fr.frame === true && fr.y === 0.5 && fr.s === 1, '相框贴纸默认铺满居中');
+  const ht = H.makeSticker({ id: 'h', frame: false }, 300);
+  ok(ht.y < 0.5, '帽子默认落在头部高度（上半区）');
+  ok(H.exportSize(375, 600).width === 600, '导出 600×600 高清');
+
+  /* 页面接线 */
+  const hatWxml = fs2.readFileSync(path3.join(root3, 'pages/hat/hat.wxml'), 'utf8');
+  const hatJs = fs2.readFileSync(path3.join(root3, 'pages/hat/hat.js'), 'utf8');
+  const appJson = JSON.parse(fs2.readFileSync(path3.join(root3, 'app.json'), 'utf8'));
+  ok(appJson.pages.indexOf('pages/hat/hat') >= 0, '编辑器页面已注册');
+  ok(/canvas[^>]*type="2d"/.test(hatWxml) && /id="cv"/.test(hatWxml), '使用 canvas 2d');
+  ok(/bindtouchstart="onTouchStart"/.test(hatWxml) && /bindtouchmove="onTouchMove"/.test(hatWxml), '触摸事件已绑定');
+  ok(hatWxml.indexOf('open-type="chooseAvatar"') >= 0, '可用微信头像');
+  ok(hatWxml.indexOf('从相册选') >= 0 && /wx\.chooseMedia/.test(hatJs), '可从相册选图');
+  ['flipSel', 'resetSel', 'frontSel', 'backSel', 'delSel'].forEach(m =>
+    ok(hatWxml.indexOf('bindtap="' + m + '"') >= 0 && new RegExp(m + '\\(\\)').test(hatJs), '操作按钮接上：' + m));
+  ok(/canvasToTempFilePath/.test(hatJs) && /destWidth:\s*600/.test(hatJs), '导出 600px 高清头像');
+  ok(/saveImageToPhotosAlbum/.test(hatJs) && /openSetting/.test(hatJs), '保存相册 + 权限被拒时引导设置');
+  ok(/profile\.setAvatar/.test(hatJs), '可设为我的树头像');
+  ok(/onShareAppMessage/.test(hatJs), '可分享给朋友');
+  ok(/hats\.hasImg/.test(hatJs), '缺图自动回退 emoji');
+  const mineWxml2 = fs2.readFileSync(path3.join(root3, 'pages/mine/mine.wxml'), 'utf8');
+  const mineJs2 = fs2.readFileSync(path3.join(root3, 'pages/mine/mine.js'), 'utf8');
+  ok(mineWxml2.indexOf('即将上线') < 0 || mineWxml2.indexOf('给头像戴顶') >= 0, '「我的」入口已改为可点');
+  ok(/navigateTo\(\{\s*url:\s*'\/pages\/hat\/hat'/.test(mineJs2), '「我的」跳转到编辑器');
+}
+
 console.log('');
 console.log('结果：' + pass + ' 通过 / ' + fails + ' 失败');
 process.exit(fails === 0 ? 0 : 1);

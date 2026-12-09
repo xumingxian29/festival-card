@@ -52,9 +52,9 @@
     <view class="row" bindtap="tapHat">
       <view class="row-l">
         <text class="row-t">给头像戴顶新春帽</text>
-        <text class="row-s">福字帽 · 醒狮帽，换头像专用</text>
+        <text class="row-s">福字帽 · 醒狮帽 · 相框，拖拽换微信头像</text>
       </view>
-      <view class="soon">即将上线</view>
+      <view class="arrow">›</view>
     </view>
 
     <view class="row" bindtap="tapGroup">

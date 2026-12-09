@@ -1,0 +1,59 @@
+<view class="page">
+
+  <!-- 画布 -->
+  <view class="stage">
+    <canvas type="2d" id="cv" class="cv"
+      bindtouchstart="onTouchStart" bindtouchmove="onTouchMove" bindtouchend="onTouchEnd"></canvas>
+
+    <view class="stage-tip" wx:if="{{!hasAvatar}}">
+      <view class="tip-t">先选一张头像</view>
+      <view class="tip-s">点下方按钮一键导入微信头像</view>
+    </view>
+  </view>
+
+  <!-- 编辑操作：选中贴纸后可用 -->
+  <view class="ops">
+    <view class="op {{selIdx < 0 ? 'off' : ''}}" bindtap="flipSel"><text class="op-i">⇋</text>翻转</view>
+    <view class="op {{selIdx < 0 ? 'off' : ''}}" bindtap="resetSel"><text class="op-i">↺</text>复位</view>
+    <view class="op {{selIdx < 0 ? 'off' : ''}}" bindtap="frontSel"><text class="op-i">↑</text>置顶</view>
+    <view class="op {{selIdx < 0 ? 'off' : ''}}" bindtap="backSel"><text class="op-i">↓</text>置底</view>
+    <view class="op {{selIdx < 0 ? 'off' : ''}}" bindtap="delSel"><text class="op-i">✕</text>删除</view>
+  </view>
+
+  <view class="hint">单指拖动 · 双指缩放旋转 · 点空白处收起选框<text class="hint-sel" wx:if="{{selName}}"> · 已选「{{selName}}」</text></view>
+
+  <!-- 取头像 -->
+  <view class="pick">
+    <button class="pick-b" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">用微信头像</button>
+    <button class="pick-b ghost" bindtap="pickFromAlbum">从相册选</button>
+  </view>
+
+  <!-- 贴纸分类 -->
+  <scroll-view class="cats" scroll-x enable-flex show-scrollbar="{{false}}">
+    <view class="cat {{item.key === activeCat ? 'sel' : ''}}" wx:for="{{cats}}" wx:key="key"
+      data-key="{{item.key}}" bindtap="switchCat">{{item.name}}</view>
+  </scroll-view>
+
+  <!-- 贴纸网格 -->
+  <scroll-view class="grid" scroll-y>
+    <view class="cells">
+      <view class="cell {{item.frame ? 'is-frame' : ''}}" wx:for="{{list}}" wx:key="id"
+        data-id="{{item.id}}" bindtap="addHat">
+        <image class="cell-img" wx:if="{{item.hasImg}}" src="{{item.img}}" mode="aspectFit" />
+        <text class="cell-emoji" wx:else>{{item.emoji}}</text>
+        <text class="cell-name">{{item.name}}</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 主操作 -->
+  <view class="actions">
+    <button class="btn-main" bindtap="saveHD" loading="{{saving}}">保存高清头像（去换微信头像）</button>
+    <view class="sub-row">
+      <button class="btn-sub" bindtap="setAsTreeAvatar">设为我的树头像</button>
+      <button class="btn-sub" open-type="share">发给朋友也戴一顶</button>
+    </view>
+  </view>
+
+  <view class="footer">图片只在你的手机本地合成 · 不上传服务器</view>
+</view>

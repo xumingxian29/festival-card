@@ -111,7 +111,7 @@ Page({
   },
 
   tapHat() {
-    wx.showToast({ title: '头像编辑器正在开发（P1-3）', icon: 'none' });
+    wx.navigateTo({ url: '/pages/hat/hat' });
   },
 
   tapGroup() {
