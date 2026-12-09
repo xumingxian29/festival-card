@@ -15,6 +15,7 @@ Component({
     activeCat: 'all',
     items: [],
     question: '',
+    suggest: '',
     text: '',
     sign: '',
     isPrivate: false,
@@ -42,10 +43,12 @@ Component({
       if (!v) return;
       const st = engine.load();
       const pf = profile.load();
+      const q = QUESTIONS[engine.randPick(QUESTIONS.length)];
       this.setData({
         goldOk: engine.goldUnlocked(),
         sign: this.data.sign || st.sign || pf.nick || '',
-        question: QUESTIONS[engine.randPick(QUESTIONS.length)],
+        question: q,
+        suggest: this.suggestFor(q),
         text: '',
         selectedId: ''
       });
@@ -98,7 +101,22 @@ Component({
         const t = QUESTIONS[engine.randPick(QUESTIONS.length)];
         if (t !== q) { q = t; break; }
       }
-      this.setData({ question: q });
+      this.setData({ question: q, suggest: this.suggestFor(q) });
+    },
+
+    /* 每个问题配一条可直接用的建议句（确定性映射，换问题才换句） */
+    suggestFor(q) {
+      const i = QUESTIONS.indexOf(q);
+      if (i < 0) return '';
+      return LINES[i % LINES.length];
+    },
+
+    /* 一键把建议句填进输入框 */
+    useSuggest() {
+      const s = this.data.suggest;
+      if (!s) return;
+      this.setData({ text: s, count: [...s].length });
+      wx.vibrateShort && wx.vibrateShort({ type: 'light' });
     },
 
     randomLine() {

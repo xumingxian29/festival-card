@@ -20,7 +20,7 @@
           wx:for="{{items}}" wx:for-item="it" wx:key="id"
           data-id="{{it.id}}" catchtap="pickItem">
           <view class="hp-badge gold" wx:if="{{it.gold}}">鎏金</view>
-          <view class="hp-badge" wx:elif="{{it.video}}">动效</view>
+          <view class="hp-badge play" wx:elif="{{it.video}}">▶ 动效</view>
           <image class="hp-img" wx:if="{{it.hasImg}}" src="{{it.img}}" mode="aspectFit" />
           <text class="hp-emoji" wx:else>{{it.emoji}}</text>
           <text class="hp-name">{{it.name}}</text>
@@ -35,6 +35,13 @@
       <text class="hp-q-icon">💬</text>
       <text class="hp-q-text">{{question}}</text>
       <view class="hp-q-btn" catchtap="newQuestion">换个问题</view>
+    </view>
+
+    <!-- 推荐句（点一下就填进输入框，降低「不知道写什么」的门槛） -->
+    <view class="hp-sug" wx:if="{{suggest && !text}}">
+      <text class="hp-sug-ico">💡</text>
+      <text class="hp-sug-t">{{suggest}}</text>
+      <view class="hp-sug-btn" catchtap="useSuggest">用这句</view>
     </view>
 
     <!-- 输入 -->

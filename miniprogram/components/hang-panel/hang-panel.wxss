@@ -56,6 +56,28 @@
   padding: 2rpx 8rpx; border-radius: 8rpx 8rpx 8rpx 0;
 }
 .hp-badge.gold { background: #b8860b; }
+/* 动效角标：对齐参考产品的蓝色「▶」小标签 */
+.hp-badge.play {
+  background: linear-gradient(135deg, #4d9be6, #2b7bd0);
+  border-radius: 6rpx 6rpx 6rpx 0;
+  letter-spacing: 1rpx;
+}
+
+/* 推荐句 */
+.hp-sug {
+  display: flex; align-items: center;
+  margin: 14rpx 0 0; padding: 16rpx 18rpx;
+  background: #fdf1e4; border-radius: 16rpx;
+}
+.hp-sug-ico { font-size: 26rpx; margin-right: 10rpx; flex-shrink: 0; }
+.hp-sug-t {
+  flex: 1; font-size: 25rpx; color: #7a5f45; line-height: 1.5;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.hp-sug-btn {
+  flex-shrink: 0; margin-left: 12rpx; padding: 8rpx 20rpx;
+  font-size: 22rpx; color: #fff; background: #c62828; border-radius: 99rpx;
+}
 /* 选中勾：右上角金色圆形（对齐参考图 7） */
 .hp-check {
   position: absolute; top: -4rpx; right: -4rpx;

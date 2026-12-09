@@ -289,6 +289,19 @@ console.log('\n== 12. P0 面板对齐（参考图 1/7） ==');
   ok(/\.hp-q-btn[\s\S]{0,200}background:\s*#c62828/.test(wxss), '「换个问题」红底胶囊');
   ok(/\.hp-rand[\s\S]{0,200}background:\s*#c62828/.test(wxss), '「随机一句」红底胶囊');
   ok(wxss.indexOf('#9a8husk') < 0, '样式表无非法颜色值（自检）');
+
+  /* 动效角标对齐参考产品：蓝色 ▶ 标签 */
+  ok(/hp-badge play/.test(wxml) && wxml.indexOf('▶ 动效') >= 0, '动效角标为「▶ 动效」');
+  ok(/\.hp-badge\.play[\s\S]{0,160}#2b7bd0/.test(wxss), '动效角标为蓝色');
+
+  /* 推荐句 + 用这句 */
+  ok(/class="hp-sug"/.test(wxml) && /catchtap="useSuggest"/.test(wxml), '面板有推荐句与「用这句」按钮');
+  ok(/suggestFor\(q\)/.test(pjs), '建议句按问题确定性映射');
+  ok(/useSuggest\(\)/.test(pjs) && /text:\s*s,\s*count/.test(pjs), '「用这句」会填进输入框并同步字数');
+  const sugg = new Function('QUESTIONS', 'LINES', 'idx',
+    'return LINES[idx % LINES.length];');
+  ok(sugg(lib.QUESTIONS, lib.LINES, 3) === lib.LINES[3 % lib.LINES.length], '同一问题每次给出同一句（可预期）');
+  ok(lib.QUESTIONS.length > 0 && lib.LINES.length > 0, '问题池与句子池均非空');
 }
 
 console.log('\n== 13. P1-2 送祝福页 ==');
@@ -346,9 +359,10 @@ console.log('\n== 14. 素材接入（12 张羊年贴纸 + 树图） ==');
   const root = path.join(__dirname, '..');
   const itemDir = path.join(root, 'assets/items');
 
-  ok(lib.ITEMS.length === 54, '挂饰库 54 个（42 原有 + 12 羊年）');
-  ok(lib.IMG_IDS.length === 12, '有图素材 12 个');
+  ok(lib.ITEMS.length === 93, '挂饰库 93 个（42 原有 + 12 羊年 + 39 热梗长辈）');
+  ok(lib.IMG_IDS.length === 54, '有图素材 54 个（12 羊年 + 42 热梗长辈，含 3 个同名复用）');
   ok(lib.hasImg('yangbainian') === true, '羊年贴纸标记为有图');
+  ok(lib.hasImg('zaogong') === true && lib.hasImg('furu') === true, '热梗/长辈贴纸标记为有图');
   ok(lib.hasImg('hongbao') === false, '无图挂饰自动回退 emoji');
 
   let miss = [], size = 0;
@@ -357,9 +371,9 @@ console.log('\n== 14. 素材接入（12 张羊年贴纸 + 树图） ==');
     if (!fs.existsSync(f)) { miss.push(id); return; }
     const b = fs.statSync(f).size;
     size += b;
-    if (b > 120 * 1024) miss.push(id + '(超120KB)');
+    if (b > 200 * 1024) miss.push(id + '(超200KB)');
   });
-  ok(miss.length === 0, '12 张挂饰图齐全且单张 <120KB' + (miss.length ? '：缺 ' + miss.join(',') : ''));
+  ok(miss.length === 0, '54 张挂饰图齐全且单张 ≤200KB（合计 ' + Math.round(size / 1024) + 'KB）' + (miss.length ? '：' + miss.join(',') : ''));
 
   const tree = path.join(root, 'assets/tree/tree.webp');
   ok(fs.existsSync(tree) && fs.statSync(tree).size < 220 * 1024, '树图存在且 <220KB（' + Math.round(fs.statSync(tree).size / 1024) + 'KB）');

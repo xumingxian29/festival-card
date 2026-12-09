@@ -36,7 +36,7 @@
     <view class="row">
       <view class="row-l">
         <text class="row-t">新留言提醒</text>
-        <text class="row-s">{{notifyOn ? '已开启' : '有人挂祝福时提醒你'}}</text>
+        <text class="row-s">{{notifyOn ? '微信新留言提醒已开启' : '开启后有人挂祝福会提醒你'}}</text>
       </view>
       <switch checked="{{notifyOn}}" color="#c62828" bindchange="toggleNotify" />
     </view>
