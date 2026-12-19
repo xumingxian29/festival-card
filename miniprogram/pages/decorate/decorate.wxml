@@ -1,0 +1,70 @@
+<view class="page" style="background:{{preview.bgStyle}}">
+
+  <view class="hd">
+    <view class="hd-t">装扮这棵树</view>
+    <view class="hd-s">换个场景和树顶，除夕那天一眼就认出是你的</view>
+  </view>
+
+  <!-- 预览 -->
+  <view class="preview">
+    <view class="preview-sky" style="background:{{preview.bgStyle}}">
+      <view class="preview-top">{{preview.topEmoji}}</view>
+      <view class="preview-tree">🌳</view>
+    </view>
+    <view class="preview-tags">
+      <text class="ptag">{{preview.sceneName}}</text>
+      <text class="ptag">{{preview.topName}}</text>
+    </view>
+  </view>
+
+  <!-- 树名（只能从固定快捷词里选，不提供自由输入） -->
+  <view class="card">
+    <view class="card-hd">
+      <text class="ch-t">这棵树叫什么</text>
+      <text class="ch-s">选一个</text>
+    </view>
+    <view class="quick">
+      <view class="q-chip {{item.sel ? 'sel' : ''}}" wx:for="{{quick}}" wx:key="name"
+        data-name="{{item.name}}" bindtap="useQuick">{{item.name}}</view>
+    </view>
+  </view>
+
+  <!-- 场景 -->
+  <view class="card">
+    <view class="card-hd">
+      <text class="ch-t">场景</text>
+      <text class="ch-s">8 套</text>
+    </view>
+    <view class="scenes">
+      <view class="scene {{item.sel ? 'sel' : ''}}" wx:for="{{scenes}}" wx:key="key"
+        data-key="{{item.key}}" bindtap="pickScene">
+        <view class="sc-dot" style="background:{{item.style}}"></view>
+        <text class="sc-name">{{item.name}}</text>
+        <view class="sc-tick" wx:if="{{item.sel}}">✓</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 树顶 -->
+  <view class="card">
+    <view class="card-hd">
+      <text class="ch-t">树顶挂件</text>
+      <text class="ch-s">8 款</text>
+    </view>
+    <view class="tops">
+      <view class="top {{item.sel ? 'sel' : ''}}" wx:for="{{toppers}}" wx:key="id"
+        data-id="{{item.id}}" bindtap="pickTop">
+        <text class="top-emoji">{{item.emoji}}</text>
+        <text class="top-name">{{item.name}}</text>
+        <view class="sc-tick" wx:if="{{item.sel}}">✓</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="acts">
+    <button class="btn-random" bindtap="doRandom">🎲 随机搭配</button>
+    <button class="btn-save" bindtap="save">保存装扮</button>
+  </view>
+
+  <view class="footer">装扮只存在你的手机本地 · 分享时随链接一起带走</view>
+</view>

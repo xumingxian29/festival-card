@@ -1,8 +1,8 @@
 const CFG = require('../../utils/config.js');
 const engine = require('../../utils/engine.js');
-const { ITEMS } = require('../../utils/library.js');
-const ad = require('../../utils/ad.js');
 const track = require('../../utils/track.js');
+const poster = require('../../utils/poster.js');
+const decor = require('../../utils/decor.js');
 
 Page({
   data: {
@@ -13,25 +13,22 @@ Page({
     slots: [],
     count: 0,
     panelVisible: false,
-    given: false,
-    givenEmoji: '',
-    givenName: '',
     useImages: CFG.USE_ITEM_IMAGES,
     useTree: CFG.USE_TREE_IMAGE,
     treeImg: CFG.TREE_IMAGE,
     failed: {},
-    zoom: null
+    zoom: null,
+    decorView: decor.view(null)
   },
 
   onLoad(options) {
-    ad.warmup();
     const dec = engine.decodeSnapshot(options && options.s);
     this._items = dec.items;
     this._raw = (options && options.s) || '';
-    this._given = null;
     let o = '一位朋友';
     try { o = decodeURIComponent((options && options.o) || '') || o; } catch (e) {}
     this._owner = engine.cleanText(o, 12) || '一位朋友';
+    this._decor = decor.decode(options && options.d);
 
     const c = engine.countdown();
     this.setData({
@@ -39,7 +36,8 @@ Page({
       open: c.open,
       cdText: c.text,
       count: dec.count,
-      slots: this.buildSlots(engine.snapshotState(dec.items))
+      slots: this.buildSlots(engine.snapshotState(dec.items)),
+      decorView: decor.view(this._decor)
     });
     track.track('friendTreeOpen');
   },
@@ -84,6 +82,7 @@ Page({
 
   noop() {},
 
+  /* 挂饰面板仅浏览：无输入、无提交 */
   openPanel() {
     track.track('friendPanelOpen');
     this.setData({ panelVisible: true });
@@ -93,50 +92,27 @@ Page({
     this.setData({ panelVisible: false });
   },
 
-  onSubmit(e) {
-    const d = e.detail;
-    const it = engine.itemById(d.itemId) || ITEMS[0];
-    this._given = {
-      itemId: it.id,
-      idx: engine.idxOf(it.id),
-      text: d.text,
-      sign: d.sign,
-      isPrivate: d.isPrivate
-    };
-    track.track('friendWishAdded');
-    this.setData({
-      panelVisible: false,
-      given: true,
-      givenEmoji: it.emoji,
-      givenName: it.name
-    });
-    wx.vibrateShort && wx.vibrateShort({ type: 'medium' });
-    ad.showInterstitial();
-  },
-
-  /* 也给自己种一棵：把收到的挂饰快照带过去，回来就是自己的树 */
+  /* 也给自己种一棵：回到自己的树 */
   goMine() {
     wx.reLaunch({ url: '/pages/home/home' });
   },
 
+  /* 存一棵树的合影 */
+  savePoster() {
+    poster.run(this, {
+      slots: this.data.slots || [],
+      owner: this.data.ownerName || '一位朋友',
+      count: this.data.count,
+      treeSrc: this.data.useTree ? this.data.treeImg : '',
+      bg: decor.sceneByKey(this._decor.scene).bg,
+      topperEmoji: decor.topById(this._decor.top).emoji
+    }).then(function (ok) { if (ok) track.track('friendTreePoster'); });
+  },
+
   onShareAppMessage() {
-    /* 挂完祝福 → 把祝福送回给对方；没挂 → 转发这棵树 */
-    if (this._given) {
-      const g = this._given;
-      const st = engine.load();
-      const mySign = g.sign || st.owner || '';
-      track.track('wishReturned');
-      return {
-        title: '我在「' + this._owner + '」的树上挂了个 ' + g.name + '，也送给你 🧧',
-        path: '/pages/home/home?w=' + encodeURIComponent(g.text) +
-              '&i=' + g.idx +
-              '&s=' + encodeURIComponent(mySign) +
-              '&f=' + encodeURIComponent(mySign)
-      };
-    }
     return {
-      title: '这棵树上有好多祝福，来看看 🎋',
-      path: '/pages/tree/tree?s=' + this._raw + '&o=' + encodeURIComponent(this._owner)
+      title: '这棵新春挂福树挺好看，来看看 🎋',
+      path: '/pages/tree/tree?s=' + this._raw + '&o=' + encodeURIComponent(this._owner) + '&d=' + decor.encode(this._decor)
     };
   }
 });

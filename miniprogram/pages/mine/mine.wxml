@@ -8,9 +8,8 @@
       <view class="ava-badge">换</view>
     </button>
     <view class="hero-r">
-      <input class="nick" type="nickname" value="{{nick}}" placeholder="设个头像和昵称"
-        placeholder-class="nick-ph" maxlength="12" bindinput="onNickInput" bindblur="onNickBlur" />
-      <view class="hero-tip">朋友才认得出是你</view>
+      <view class="nick">{{nick}}</view>
+      <view class="hero-tip">头像可换 · 昵称与署名固定为「{{nick}}」</view>
     </view>
   </view>
 
@@ -41,10 +40,10 @@
       <switch checked="{{notifyOn}}" color="#c62828" bindchange="toggleNotify" />
     </view>
 
-    <view class="row" bindtap="goGive">
+    <view class="row" bindtap="goDecorate">
       <view class="row-l">
-        <text class="row-t">送祝福给别人</text>
-        <text class="row-s">写一条祝福，发给好友或群</text>
+        <text class="row-t">装扮我的树</text>
+        <text class="row-s">8 套场景 + 8 款树顶，换个样子过年</text>
       </view>
       <view class="arrow">›</view>
     </view>
@@ -68,12 +67,12 @@
     <view class="row" bindtap="copyPlan">
       <view class="row-l">
         <text class="row-t">树号</text>
-        <text class="row-s">输入 6 位树号直达朋友的树</text>
+        <text class="row-s">凭 6 位树号直达朋友的树</text>
       </view>
       <view class="soon">待上线</view>
     </view>
   </view>
 
   <view class="footer">资料只存在你的手机本地 · 不上传服务器</view>
-  <view class="ver">新春挂福树 v1.0.0 · 我的</view>
+  <view class="ver">新春挂福树 v1.2.0 · 我的</view>
 </view>

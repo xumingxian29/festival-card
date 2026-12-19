@@ -1,4 +1,4 @@
-<view class="page">
+<view class="page" style="{{decorView.bgStyle ? 'background:' + decorView.bgStyle + ';' : ''}}">
 
   <!-- 顶部：树名 + 开树倒计时 -->
   <view class="top">
@@ -8,12 +8,13 @@
       <text class="me-t">我的</text>
     </view>
     <view class="brand">新 春 挂 福 树</view>
-    <view class="owner" catchtap="editName">{{ownerName || '我'}}的树 <text class="edit">✎</text></view>
+    <view class="owner">{{ownerName || '我'}}的树</view>
     <view class="chip">{{openLabel}}{{open ? ' · 已开树' : ' · ' + cdText}}</view>
   </view>
 
   <!-- 树 -->
   <view class="tree-wrap">
+    <view class="top-orn" bindtap="goDecorate">{{decorView.topEmoji || '⭐'}}</view>
     <image class="tree-img" wx:if="{{useTree}}" src="{{treeImg}}" mode="aspectFit" />
     <view class="tree-fallback" wx:else>
       <view class="tf-crown">🌳</view>
@@ -29,16 +30,20 @@
 
     <view class="tree-empty" wx:if="{{count === 0}}">
       <view class="te-t">这棵树还是空的</view>
-      <view class="te-s">挂第一个祝福，它会一直亮到除夕</view>
+      <view class="te-s">去「装扮」换个场景，再存一张合影吧</view>
     </view>
   </view>
 
-  <view class="stat">已挂 {{count}} 个挂饰<text class="stat-tip" wx:if="{{count > 0}}"> · 点挂饰可放大看</text></view>
+  <view class="stat-row">
+    <text class="stat">已挂 {{count}} 个挂饰<text class="stat-tip" wx:if="{{count > 0}}"> · 点挂饰可放大看</text></text>
+    <view class="cam" bindtap="goDecorate">🎨 装扮</view>
+    <view class="cam" bindtap="savePoster">📷 存合影</view>
+  </view>
 
-  <!-- 主操作 -->
+  <!-- 主操作（挂饰面板仅浏览，不提供输入与提交） -->
   <view class="btns">
-    <button class="btn-main" bindtap="openPanel">🧧 挂个祝福</button>
-    <button class="btn-ghost" wx:if="{{!soloMode}}" open-type="share">🎋 邀请好友来挂</button>
+    <button class="btn-main" bindtap="openPanel">🏮 看看挂饰</button>
+    <button class="btn-ghost" wx:if="{{!soloMode}}" open-type="share">🎋 邀请好友来看看</button>
   </view>
 
   <!-- 收到的祝福 -->
@@ -46,6 +51,11 @@
     <view class="inbox-head">
       <text class="inbox-title">🍊 收到 {{inbox.length}} 个挂饰</text>
       <text class="inbox-tip">{{inboxOpen ? '已开树，都能看了' : '除夕 20:00 一起拆'}}</text>
+    </view>
+    <view class="reveal-entry" wx:if="{{inboxOpen && unread > 0}}" bindtap="openReveal">
+      <text class="re-ico">✉️</text>
+      <text class="re-t">还有 {{unread}} 封没拆</text>
+      <text class="re-b">拆开看看 ›</text>
     </view>
     <view class="inbox-item" wx:for="{{inbox}}" wx:key="index">
       <view class="ib-ico">{{item.emoji}}</view>
@@ -60,19 +70,37 @@
 
   <ad wx:if="{{adBanner}}" class="ad" unit-id="{{adBanner}}" ad-type="banner" ad-theme="white"></ad>
 
-  <hang-panel visible="{{panelVisible}}" target="{{target}}" mode="self"
-    bind:close="closePanel" bind:submit="onSubmit" bind:needgold="onNeedGold" />
+  <hang-panel visible="{{panelVisible}}" bind:close="closePanel" />
+
+  <!-- 拆信仪式：一封一封揭开 -->
+  <view class="rv" wx:if="{{reveal}}" bindtap="closeReveal">
+    <view class="rv-card rv-a{{reveal.i % 2}}" catchtap="noop">
+      <view class="rv-prog">第 {{reveal.i + 1}} / {{reveal.items.length}} 封</view>
+      <view class="rv-ico">{{reveal.cur.emoji}}</view>
+      <view class="rv-name">{{reveal.cur.name}}</view>
+      <view class="rv-text">{{reveal.cur.text}}</view>
+      <view class="rv-sign">—— {{reveal.cur.sign}}</view>
+      <view class="rv-btns">
+        <button class="rv-btn ghost {{reveal.i === 0 ? 'off' : ''}}" bindtap="prevReveal">上一封</button>
+        <button class="rv-btn main" bindtap="nextReveal">{{reveal.last ? '都收下了' : '下一封'}}</button>
+      </view>
+      <view class="rv-tip">点空白处收起 · 拆过的不会再算未读</view>
+    </view>
+  </view>
 
   <!-- 点挂饰 → 放大查看 -->
   <view class="zoom" wx:if="{{zoom}}" bindtap="closeZoom">
     <view class="zoom-card" catchtap="noop">
-      <view class="zoom-hd">挂在这棵树上的祝福</view>
+      <view class="zoom-hd">挂在这棵树上的挂饰</view>
       <image class="zoom-img" wx:if="{{zoom.hasImg}}" src="{{zoom.img}}" mode="aspectFit" />
       <text class="zoom-emoji" wx:else>{{zoom.emoji}}</text>
-      <view class="zoom-name">{{zoom.name || '祝福挂饰'}}</view>
-      <view class="zoom-sub" wx:if="{{zoom.count > 1}}">这个位置叠了 {{zoom.count}} 个祝福</view>
-      <view class="zoom-sub" wx:else>祝福挂在这棵树上，一直亮到除夕</view>
+      <view class="zoom-name">{{zoom.name || '挂饰'}}</view>
+      <view class="zoom-sub" wx:if="{{zoom.count > 1}}">这个位置叠了 {{zoom.count}} 个挂饰</view>
+      <view class="zoom-sub" wx:else>挂饰挂在这棵树上，一直亮到除夕</view>
       <button class="zoom-close" catchtap="closeZoom">收 起</button>
     </view>
   </view>
+
+  <!-- 合影画布（离屏，仅生成海报时用） -->
+  <canvas type="2d" id="posterCv" class="poster-cv"></canvas>
 </view>

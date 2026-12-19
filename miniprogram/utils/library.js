@@ -122,7 +122,7 @@ const CATS = [
   { key: 'all', name: '全部' },
   { key: 'hot', name: '热门' },
   { key: 'fun', name: '玩梗' },
-  { key: 'luck', name: '好运' },
+  { key: 'luck', name: '心动好运' },
   { key: 'classic', name: '经典' }
 ];
 

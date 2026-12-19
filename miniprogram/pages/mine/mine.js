@@ -49,34 +49,12 @@ Page({
     });
   },
 
-  onNickInput(e) {
-    this.setData({ nick: e.detail.value || '' });
-  },
-
-  /* input type="nickname" 在失焦/确认时带回用户选择的昵称 */
-  onNickBlur(e) {
-    this.saveNick(e.detail && e.detail.value);
-  },
-
-  saveNick(v) {
-    const before = profile.load().nick;
-    const p = profile.setNickname(v == null ? this.data.nick : v);
-    if (p.nick && p.nick !== before) {
-      const st = engine.load();
-      st.owner = p.nick;          // 昵称同步为树主名，首页标题随之变化
-      engine.save(st);
-      track.track('nickSet');
-    }
-    this.refresh();
-    if (p.nick) wx.showToast({ title: '昵称已保存', icon: 'none' });
-  },
-
   goHome() {
     wx.reLaunch({ url: '/pages/home/home' });
   },
 
-  goGive() {
-    wx.navigateTo({ url: '/pages/give/give' });
+  goDecorate() {
+    wx.navigateTo({ url: '/pages/decorate/decorate' });
   },
 
   /* 留言提醒：没有订阅消息模板/后端时只做本地开关，不能假装能推送 */

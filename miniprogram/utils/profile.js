@@ -2,11 +2,14 @@
    用户资料（昵称 / 头像）
    - 纯本地存储，不上传
    - 头像从临时路径落到 USER_DATA_PATH，避免临时文件过期后裂图
-   - 昵称与树主名双向同步（由页面负责调用 engine 同步）
+   - clean 版已移除自由输入：昵称固定为 DEFAULT_NICK，不提供修改入口
    ============================================================ */
+
+const CFG = require('./config.js');
 
 const KEY = 'springProfileV1';
 const MAX_NICK = 12;
+const DEFAULT_NICK = CFG.DEFAULT_NICK || '新春访客';
 const AVATAR_FILE = 'avatar.png';
 
 function clean(s, max) {
@@ -23,25 +26,17 @@ function clean(s, max) {
 function load() {
   let p = null;
   try { p = wx.getStorageSync(KEY); } catch (e) { p = null; }
-  if (!p || typeof p !== 'object') p = { nick: '', avatar: '' };
-  if (typeof p.nick !== 'string') p.nick = '';
-  if (typeof p.avatar !== 'string') p.avatar = '';
-  return p;
+  if (!p || typeof p !== 'object') p = {};
+  return { nick: DEFAULT_NICK, avatar: typeof p.avatar === 'string' ? p.avatar : '' };
 }
 
 function save(p) {
   const data = {
-    nick: clean(p && p.nick, MAX_NICK),
+    nick: DEFAULT_NICK,
     avatar: (p && p.avatar) || ''
   };
   try { wx.setStorageSync(KEY, data); } catch (e) {}
   return data;
-}
-
-function setNickname(nick) {
-  const p = load();
-  p.nick = clean(nick, MAX_NICK);
-  return save(p);
 }
 
 /* 把临时头像落到本地持久目录；失败则退回临时路径（当次可用） */
@@ -72,4 +67,4 @@ function clearAvatar() {
   return save(p);
 }
 
-module.exports = { load, save, setNickname, setAvatar, clearAvatar, clean, MAX_NICK };
+module.exports = { load, save, setAvatar, clearAvatar, clean, MAX_NICK, DEFAULT_NICK };

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;padding:0;background:#111}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="750" height="1000"></canvas>
+<script>
+  /* 最小桩：让 utils/poster.js 能在浏览器里跑，用于离线预览版式 */
+  window.module = { exports: {} };
+  window.require = function (p) {
+    if (/config/.test(p)) return { OPEN_LABEL: '除夕 20:00 拆开', YEAR_LABEL: '丁未羊年 · 2027' };
+    return {};
+  };
+</script>
+<script src="../utils/poster.js"></script>
+<script>
+  const cv = document.getElementById('c');
+  cv.createImage = function () { return new Image(); };
+  const ctx = cv.getContext('2d');
+  const P = window.module.exports;
+
+  const slots = [
+    { x: 18, y: 54, emoji: '🏮', name: '灯笼', img: '../assets/items/jixiang.webp', hasImg: true, count: 1 },
+    { x: 30, y: 54, emoji: '🧨', name: '鞭炮', img: '', hasImg: false, count: 2 },
+    { x: 43, y: 54, emoji: '🧧', name: '红包', img: '../assets/items/fushou.webp', hasImg: true, count: 1 },
+    { x: 57, y: 54, emoji: '🤑', name: '财神到', img: '', hasImg: false, count: 3 },
+    { x: 70, y: 49, emoji: '🍡', name: '糖葫芦', img: '../assets/items/tangping.webp', hasImg: true, count: 1 },
+    { x: 50, y: 38, emoji: '⭐', name: '许愿星', img: '', hasImg: false, count: 1 },
+    { x: 44, y: 32.5, emoji: '🐑', name: '小羊拜年', img: '../assets/items/haoyunyangyang.webp', hasImg: true, count: 2 }
+  ];
+
+  P.drawPoster({
+    canvas: cv, ctx: ctx, w: 750, h: 1000,
+    slots: slots,
+    owner: '小咩',
+    count: 7,
+    openLabel: '除夕 20:00 拆开',
+    bg: ['#0e0a1c', '#1d1436', '#574a86'],
+    topperEmoji: '🏮',
+    treeSrc: '../assets/tree/tree.webp'
+  }).then(function () {
+    document.title = 'POSTER_OK';
+  }).catch(function (e) {
+    document.title = 'POSTER_ERR:' + e.message;
+  });
+</script>
+</body></html>

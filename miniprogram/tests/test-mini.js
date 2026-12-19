@@ -102,7 +102,7 @@ console.log('\n== 4. 挂祝福 ==');
   const r1 = engine.addWish(st, { itemId: 'hongbao', text: '新年快乐', sign: '小明', isPrivate: false });
   ok(r1.ok && r1.count === 1, '正常挂一条成功');
   const r2 = engine.addWish(st, { itemId: 'jinli', text: '   ', sign: '', isPrivate: false });
-  ok(!r2.ok && r2.reason.indexOf('写一句') >= 0, '空留言被拒绝');
+  ok(!r2.ok && r2.reason.indexOf('选一句') >= 0, '空祝福句被拒绝');
   const r3 = engine.addWish(st, { itemId: '不存在的挂饰', text: 'hi', sign: '' });
   ok(!r3.ok, '不存在的挂饰被拒绝');
   const r4 = engine.addWish(st, { itemId: 'bianpao', text: '祝你发财', sign: '<img onerror=1>' });
@@ -227,37 +227,22 @@ console.log('\n== 11. 用户资料（P1-1 我的页） ==');
   const profile = require('../utils/profile.js');
   delete store['springProfileV1'];
   const p0 = profile.load();
-  ok(p0.nick === '' && p0.avatar === '', '首次加载返回空资料');
-
-  const p1 = profile.setNickname('  小明  ');
-  ok(p1.nick === '小明', '昵称首尾空格被清理');
-  ok(profile.load().nick === '小明', '昵称已持久化');
-
-  const p2 = profile.setNickname('一二三四五六七八九十十一十二十三');
-  ok(Array.from(p2.nick).length === profile.MAX_NICK, '超长昵称截断到 ' + profile.MAX_NICK + ' 字');
-
-  const p3 = profile.setNickname('<b>坏人</b>');
-  ok(p3.nick.indexOf('<') < 0, '昵称里的标签字符被剔除');
+  ok(p0.nick === CFG.DEFAULT_NICK && p0.avatar === '', '首次加载：昵称固定为默认值、头像为空');
+  ok(typeof profile.setNickname === 'undefined', '已移除改昵称接口（clean 版无自由输入）');
 
   let done = null;
   profile.setAvatar('http://tmp/a.jpg', r => { done = r; });
   ok(savedAvatarCall === 1, '头像走 saveFile 落盘（避免临时路径过期）');
   ok(done && done.avatar === 'wxfile://usr/avatar.png', '头像保存为持久路径');
   ok(profile.load().avatar === 'wxfile://usr/avatar.png', '头像路径已持久化');
+  ok(profile.load().nick === CFG.DEFAULT_NICK, '换头像不改固定昵称');
 
   profile.clearAvatar();
   ok(profile.load().avatar === '', '可清空头像');
-  ok(profile.load().nick === p3.nick, '清空头像不影响昵称');
-
-  /* 昵称 → 树主名同步链路（mine 页调用的顺序） */
-  delete store['springTreeV1'];
-  const st = engine.load();
-  st.owner = profile.load().nick;
-  engine.save(st);
-  ok(engine.load().owner === p3.nick, '昵称可同步为树主名');
+  ok(profile.load().nick === CFG.DEFAULT_NICK, '清空头像不影响昵称');
 }
 
-console.log('\n== 12. P0 面板对齐（参考图 1/7） ==');
+console.log('\n== 12. 挂饰面板（仅浏览，无输入/无提交） ==');
 {
   const fs = require('fs');
   const path = require('path');
@@ -266,90 +251,56 @@ console.log('\n== 12. P0 面板对齐（参考图 1/7） ==');
   const wxss = fs.readFileSync(path.join(root, 'components/hang-panel/hang-panel.wxss'), 'utf8');
   const pjs = fs.readFileSync(path.join(root, 'components/hang-panel/hang-panel.js'), 'utf8');
 
-  ok(CFG.MAX_TEXT === 1000, '留言上限对齐参考产品 1000 字');
-  ok(/maxlength="\{\{maxText\}\}"/.test(wxml), '输入框绑定 maxText');
-  ok(/hp-ta/.test(wxml) && !/auto-height/.test(wxml), '输入框固定高度（1000 字不撑爆面板）');
+  /* 无输入、无提交 */
+  ok(!/<textarea|<input/.test(wxml) && !/bindinput|bindconfirm/.test(wxml), '面板无输入控件与输入事件');
+  ok(wxml.indexOf('挂 上 去') < 0 && wxml.indexOf('hp-submit') < 0 && !/catchtap="submit"/.test(wxml), '无「挂上去」提交入口');
+  ok(!/submit\(|onInput|randomLine|togglePrivate|editSign|pickItem|onNeedGold/.test(pjs), '面板 JS 无提交/选句/私密/署名/选中逻辑');
+  ok(!/selectedId|isPrivate|question:|suggest:|goldOk|sign:/.test(pjs), '面板 data 无输入相关状态');
+  ok(wxml.indexOf('只给') < 0 && wxml.indexOf('署名') < 0 && wxml.indexOf('hp-sign') < 0, '无「只给 TA 看」与署名行');
+  ok(wxml.indexOf('随机一句') < 0 && wxml.indexOf('hp-line') < 0 && wxml.indexOf('hp-q') < 0, '无祝福句/引导问题区块');
+  ok(!/\.hp-(check|lock|submit|q|rand|sign|input|line|sug)\b/.test(wxss), '相关样式依赖已清理');
+  ok(/triggerEvent\('close'\)/.test(pjs) && !/triggerEvent\('submit'/.test(pjs), '面板只向外抛 close 事件');
+  ok(!/target:|mode:/.test(pjs), '组件不再接收 target/mode（无「给谁挂」语义）');
 
-  /* 选中态：金框 + 右上勾 */
-  ok(/\.hp-cell\.sel[\s\S]{0,220}#d9a520/.test(wxss), '选中态为金色描边');
-  ok(/\.hp-check[\s\S]{0,200}right:\s*-4rpx/.test(wxss), '选中勾移到右上角');
-  ok(/\.hp-check[\s\S]{0,220}linear-gradient/.test(wxss), '选中勾为金色渐变');
-
-  /* 署名行 */
-  ok(wxml.indexOf('默认用昵称') >= 0, '署名为「默认用昵称」行');
-  ok(/catchtap="editSign"/.test(wxml), '署名行可点击');
-  ok(wxml.indexOf('hp-sign-i') < 0, '旧的内嵌署名输入框已移除');
-  ok(/editSign\(\)/.test(pjs) && /editable:\s*true/.test(pjs), 'editSign 用可编辑弹窗');
-  ok(/profile\.load\(\)\.nick/.test(pjs), '署名为空时回退到昵称');
-
-  /* 对象名代入 */
-  ok(wxml.indexOf('只给 {{target}} 看') >= 0, '「只给 TA 看」带入对象名');
-
-  /* 按钮语言统一为红底白字胶囊 */
-  ok(/\.hp-q-btn[\s\S]{0,200}background:\s*#c62828/.test(wxss), '「换个问题」红底胶囊');
-  ok(/\.hp-rand[\s\S]{0,200}background:\s*#c62828/.test(wxss), '「随机一句」红底胶囊');
-  ok(wxss.indexOf('#9a8husk') < 0, '样式表无非法颜色值（自检）');
-
-  /* 动效角标对齐参考产品：蓝色 ▶ 标签 */
+  /* 浏览能力保留 */
+  ok(/catchtap="switchCat"/.test(wxml) && /switchCat\(e\)/.test(pjs), '分类切换保留');
+  ok(/hp-cell/.test(wxml) && /hp-grid/.test(wxml), '挂饰网格保留');
   ok(/hp-badge play/.test(wxml) && wxml.indexOf('▶ 动效') >= 0, '动效角标为「▶ 动效」');
   ok(/\.hp-badge\.play[\s\S]{0,160}#2b7bd0/.test(wxss), '动效角标为蓝色');
+  ok(wxml.indexOf('hp-note') >= 0 && /total:\s*ITEMS\.length/.test(pjs), '底部标注总款数且只读');
 
-  /* 推荐句 + 用这句 */
-  ok(/class="hp-sug"/.test(wxml) && /catchtap="useSuggest"/.test(wxml), '面板有推荐句与「用这句」按钮');
-  ok(/suggestFor\(q\)/.test(pjs), '建议句按问题确定性映射');
-  ok(/useSuggest\(\)/.test(pjs) && /text:\s*s,\s*count/.test(pjs), '「用这句」会填进输入框并同步字数');
-  const sugg = new Function('QUESTIONS', 'LINES', 'idx',
-    'return LINES[idx % LINES.length];');
-  ok(sugg(lib.QUESTIONS, lib.LINES, 3) === lib.LINES[3 % lib.LINES.length], '同一问题每次给出同一句（可预期）');
-  ok(lib.QUESTIONS.length > 0 && lib.LINES.length > 0, '问题池与句子池均非空');
+  /* 单机模式 + 无输入口径 */
+  ok(CFG.SOLO_MODE === true, 'SOLO_MODE=true（隐藏邀请与收件箱/拆信）');
+  ok(CFG.MAX_TEXT === 1000, '祝福句长度上限保留（数据兼容）');
+  const homeW = fs.readFileSync(path.join(root, 'pages/home/home.wxml'), 'utf8');
+  ok(/wx:if="\{\{!soloMode\}\}"/.test(homeW) && homeW.indexOf('邀请好友来挂') < 0, '首页邀请入口默认隐藏');
+  ok(homeW.indexOf('挂个祝福') < 0 && homeW.indexOf('看看挂饰') >= 0, '首页主按钮改为「看看挂饰」');
+  ok(!/bind:submit|bind:needgold/.test(homeW), '首页不再向面板绑定提交/解锁事件');
 }
 
-console.log('\n== 13. P1-2 送祝福页 ==');
+console.log('\n== 13. 送祝福页（输入/提交/校验已移除） ==');
 {
-  const outbox = require('../utils/outbox.js');
-  const invite = require('../utils/invite.js');
   const fs = require('fs');
   const path = require('path');
   const root = path.join(__dirname, '..');
-
-  delete store['springOutboxV1'];
-  ok(outbox.load().length === 0, '送出记录初始为空');
-  outbox.add({ name: '阿花', itemId: 'hongbao' });
-  outbox.add({ name: '阿明', itemId: 'jinli' });
-  ok(outbox.load().length === 2, '记录两条');
-  ok(outbox.load()[0].name === '阿明', '最新记录排在最前');
-  outbox.add({ name: '阿花', itemId: 'nianye' });
-  ok(outbox.people().length === 2, '同一人只保留一条（当前 ' + outbox.people().length + '）');
-  ok(outbox.people()[0].itemId === 'nianye', '同一人取最近一次挂饰');
-  ok(outbox.add({ name: '<b>坏人</b>', itemId: 'x' }).length === 4, '新记录入库');
-  ok(outbox.load()[0].name.indexOf('<') < 0, '名字被清洗');
-  for (let i = 0; i < 60; i++) outbox.add({ name: 'n' + i, itemId: 'hongbao' });
-  ok(outbox.load().length === outbox.MAX, '送出记录上限 ' + outbox.MAX + ' 条');
-  outbox.clear();
-  ok(outbox.load().length === 0, '可清空');
-
-  /* 邀请链接解析 */
-  const link = 'https://x.test/pages/tree/tree?s=S1.6.3.1a&o=%E5%B0%8F%E6%98%8E';
-  const r1 = invite.parse(link);
-  ok(r1 && r1.ok && r1.s === 'S1.6.3.1a', '整条链接解析出快照');
-  ok(r1.o === '小明', '链接中的署名被解码');
-  ok(invite.parse('s=S1.0&o=ab').s === 'S1.0', '只粘查询串也能解析');
-  ok(invite.parse('S1.1a.2').ok === true, '纯快照串可解析');
-  ok(invite.parse('abcdef') === null, '乱码返回 null');
-  ok(invite.parse('') === null, '空串返回 null');
-  const r6 = invite.parse('123456');
-  ok(r6 && r6.needBackend && r6.code === '123456', '6 位树号识别为待后端能力');
-  ok(invite.toQuery(r1).indexOf('s=S1.6.3.1a') === 0, 'toQuery 以 s= 开头');
-  ok(invite.toQuery(null) === '', '无结果时 toQuery 返回空串');
-
-  /* 页面接入 */
   const pages = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8')).pages;
-  ok(pages.indexOf('pages/give/give') >= 0, '送祝福页已注册');
+  ok(pages.indexOf('pages/give/give') >= 0, '送祝福页保留（展示与分享仍在）');
+  ok(!fs.existsSync(path.join(root, 'utils/invite.js')), '邀请链接校验工具已删除');
+  ok(!fs.existsSync(path.join(root, 'utils/outbox.js')), '送出记录工具已删除');
   const gwxml = fs.readFileSync(path.join(root, 'pages/give/give.wxml'), 'utf8');
-  ok(gwxml.indexOf('写写好友') >= 0 && gwxml.indexOf('发到微信群') >= 0 && gwxml.indexOf('建共创树') >= 0, '三个入口齐全');
+  const gjs = fs.readFileSync(path.join(root, 'pages/give/give.js'), 'utf8');
+  ok(gwxml.indexOf('发到微信群') >= 0 && gwxml.indexOf('建共创树') >= 0, '保留分享与共创树占位入口');
+  ok(gwxml.indexOf('写写好友') < 0 && gwxml.indexOf('openWrite') < 0, '「写写好友」入口与挂祝福弹层已移除');
+  ok(gwxml.indexOf('送出记录') < 0 && gwxml.indexOf('outbox') < 0 && gwxml.indexOf('再送一个') < 0, '送出记录列表与「再送一个」提交入口已移除');
+  ok(gwxml.indexOf('邀请链接') < 0 && gwxml.indexOf('pasteLink') < 0 && !/sc-input|sc-paste|sc-title/.test(gwxml), '邀请链接输入/剪贴板直达已移除');
+  ok(!/<hang-panel/.test(gwxml) && !/<input/.test(gwxml) && !/bindinput/.test(gwxml), '页面无输入控件、无提交面板');
   ok(/open-type="share"/.test(gwxml), '群分享用原生转发按钮（非诱导）');
+  ok(!/openWrite|onSubmit|pasteLink|doSearch|onQuery|locate|outbox|invite/.test(gjs), '页面 JS 无输入/提交/校验残留');
+  ok(!/query|panelVisible|given|getClipboardData/.test(gjs), '页面 data 无输入相关状态残留');
+  ok(/onShareAppMessage/.test(gjs) && /encodeSnapshot/.test(gjs), '保留转发逻辑');
   const mineWxml = fs.readFileSync(path.join(root, 'pages/mine/mine.wxml'), 'utf8');
-  ok(mineWxml.indexOf('送祝福给别人') >= 0, '「我的」页有入口');
+  const mineJs = fs.readFileSync(path.join(root, 'pages/mine/mine.js'), 'utf8');
+  ok(mineWxml.indexOf('送祝福给别人') < 0 && !/goGive/.test(mineWxml + mineJs), '「我的」页送祝福入口已隐藏');
 }
 
 console.log('\n== 14. 素材接入（12 张羊年贴纸 + 树图） ==');
@@ -559,6 +510,231 @@ console.log('\n== 16. 头像戴帽编辑器（P1-3） ==');
   const mineJs2 = fs2.readFileSync(path3.join(root3, 'pages/mine/mine.js'), 'utf8');
   ok(mineWxml2.indexOf('即将上线') < 0 || mineWxml2.indexOf('给头像戴顶') >= 0, '「我的」入口已改为可点');
   ok(/navigateTo\(\{\s*url:\s*'\/pages\/hat\/hat'/.test(mineJs2), '「我的」跳转到编辑器');
+}
+
+/* ================= 存树合影 + 拆信仪式（v1.1.0 新增） ================= */
+console.log('\n== 12. 存树合影 / 拆信仪式 ==');
+{
+  const fs3 = require('fs');
+  const path4 = require('path');
+  const root4 = path4.join(__dirname, '..');
+  const poster = require('../utils/poster.js');
+
+  /* 分类名对齐参考产品 */
+  ok(lib.CATS.filter(c => c.key === 'luck')[0].name === '心动好运', '分类「心动好运」与参考一致');
+
+  /* 海报数学 */
+  ok(poster.W === 750 && poster.H === 1000, '海报尺寸 750×1000');
+  ok(Math.abs(poster.WRAP_RATIO - 690 / 800) < 1e-6, '容器比例与页面 .tree-wrap 一致');
+  const r1 = poster.fitRect(1000, 1000, 600, 600);
+  ok(r1.w === 600 && r1.h === 600 && r1.x === 0, '正方形图塞方框：铺满且无偏移');
+  const r2 = poster.fitRect(600, 1200, 600, 600);
+  ok(r2.w === 300 && Math.abs(r2.x - 150) < 1e-6, '竖图 aspectFit：宽 300、左右各留 150');
+  const bx = poster.treeBox(poster.W, poster.H);
+  ok(bx.w > 0 && bx.y + bx.h < poster.H - 100, '树容器不压到底部信息');
+  ok(Math.abs(bx.w / bx.h - poster.WRAP_RATIO) < 0.01, '树容器保持 690:800 比例');
+  const sxy = poster.slotXY({ x: 50, y: 50 }, { x: 100, y: 200, w: 400, h: 400 });
+  ok(sxy.x === 300 && sxy.y === 400, '挂点 50%,50% 映射到容器中心');
+  const sTop = poster.slotXY({ x: 44, y: 32.5 }, bx);
+  ok(sTop.y > bx.y && sTop.y < bx.y + bx.h * 0.5, '树尖挂点落在容器上半部分');
+
+  /* 存相册链路 */
+  const pjs = fs3.readFileSync(path4.join(root4, 'utils/poster.js'), 'utf8');
+  ok(/canvasToTempFilePath/.test(pjs), '用 canvasToTempFilePath 导出');
+  ok(/saveImageToPhotosAlbum/.test(pjs), '调 wx.saveImageToPhotosAlbum 存相册');
+  ok(/openSetting/.test(pjs), '相册权限被拒时引导去设置');
+  ok(/createImage/.test(pjs) && /onerror/.test(pjs), '缺图/加载失败自动回退 emoji');
+
+  /* 页面接线 */
+  const homeW = fs3.readFileSync(path4.join(root4, 'pages/home/home.wxml'), 'utf8');
+  const homeJ = fs3.readFileSync(path4.join(root4, 'pages/home/home.js'), 'utf8');
+  const treeW = fs3.readFileSync(path4.join(root4, 'pages/tree/tree.wxml'), 'utf8');
+  const treeJ = fs3.readFileSync(path4.join(root4, 'pages/tree/tree.js'), 'utf8');
+  ok(homeW.indexOf('bindtap="savePoster"') >= 0 && /存合影/.test(homeW), '首页有「存合影」入口');
+  ok(/<canvas[^>]*type="2d"[^>]*id="posterCv"/.test(homeW), '首页挂载离屏合影画布');
+  ok(/poster\.run\(this/.test(homeJ), '首页存合影走 poster.run');
+  ok(treeW.indexOf('bindtap="savePoster"') >= 0 && /<canvas[^>]*id="posterCv"/.test(treeW), '好友树页也有存合影');
+  ok(/poster\.run\(this/.test(treeJ), '好友树页存合影走 poster.run');
+
+  /* 拆信仪式 */
+  ok(homeW.indexOf('bindtap="openReveal"') >= 0 && /封没拆/.test(homeW), '首页有「还有 N 封没拆」入口');
+  ok(/wx:if="\{\{reveal\}\}"/.test(homeW) && homeW.indexOf('bindtap="nextReveal"') >= 0, '拆信弹层支持逐封翻页');
+  ok(/prevReveal/.test(homeW) && /reveal\.i \+ 1/.test(homeW), '拆信显示进度 第 N / 总数 封');
+  ok(/rv-a\{\{reveal\.i % 2\}\}/.test(homeW), '每换一封重播入场动画');
+
+  /* 引擎：未读计数 / 标记已读 / 开树只播一次 */
+  wx.setStorageSync('springInboxV1', [
+    { itemId: lib.ITEMS[0].id, text: '新年快乐', sign: '小王', at: 1 },
+    { itemId: lib.ITEMS[1].id, text: '一定上岸', sign: '小李', at: 2 }
+  ]);
+  ok(engine.unreadCount() === 2, '未读计数 = 2');
+  const iv = engine.inboxView();
+  ok(iv.length === 2 && iv[0].read === false, 'inboxView 带 read 标记');
+  engine.markInboxRead(0);
+  ok(engine.unreadCount() === 1, '标记一封已读后未读降为 1');
+  engine.markInboxRead(0);
+  ok(engine.unreadCount() === 1, '重复标记不会重复扣减');
+  engine.markInboxRead(1);
+  ok(engine.unreadCount() === 0, '全部拆完未读为 0');
+
+  const st4 = engine.blankTree();
+  ok(st4.openSeen === false, '新树 openSeen 默认 false');
+  engine.markOpenSeen(st4);
+  ok(engine.load().openSeen === true, 'markOpenSeen 落到本地存储，仪式只自动播一次');
+
+  /* 调试开关：FORCE_OPEN 能假装到点，且默认必须是关的 */
+  ok(CFG.FORCE_OPEN === false, '提审默认 FORCE_OPEN=false（真实时间逻辑）');
+  const before = CFG.FORCE_OPEN;
+  CFG.FORCE_OPEN = true;
+  ok(engine.isOpen() === true && engine.countdown().open === true, 'FORCE_OPEN=true 时立刻进入开树状态');
+  CFG.FORCE_OPEN = before;
+  ok(engine.isOpen() === false && engine.countdown().text.indexOf('还有') === 0, '改回 false 后恢复真实倒计时');
+}
+
+/* ================= 树的装扮（v1.1.1 新增） ================= */
+console.log('\n== 13. 树的装扮：场景 / 树顶 / 分享 ==');
+{
+  const fs5 = require('fs');
+  const path5 = require('path');
+  const root5 = path5.join(__dirname, '..');
+  const decor = require('../utils/decor.js');
+
+  ok(decor.SCENES.length === 8, '场景 8 套（实际 ' + decor.SCENES.length + '）');
+  ok(decor.TOPPERS.length === 8, '树顶 8 款（实际 ' + decor.TOPPERS.length + '）');
+  ok(new Set(decor.SCENES.map(s => s.key)).size === 8, '场景 key 唯一');
+  ok(new Set(decor.TOPPERS.map(t => t.id)).size === 8, '树顶 id 唯一');
+  ok(decor.SCENES.every(s => s.bg.length === 3 && /^#[0-9a-f]{6}$/i.test(s.bg[0])), '每套场景三段合法色值');
+  ok(decor.TOPPERS.every(t => t.name && t.emoji), '每款树顶有名字与 emoji');
+  ok(decor.QUICK_NAMES.length >= 4, '有树名快捷词');
+
+  /* 脏数据永远被修正 */
+  const bad = decor.normalize({ scene: '不存在的场景', top: '不存在的树顶' });
+  ok(bad.scene === 'lantern' && bad.top === 'star', '非法装扮回落到默认');
+  ok(decor.normalize(null).scene === 'lantern', 'null 装扮回落到默认');
+
+  /* 分享编码 */
+  const enc = decor.encode({ scene: 'snow', top: 'goat' });
+  ok(/^[0-9a-z]{2}$/.test(enc), '装扮编码为两位 base36（' + enc + '）');
+  const back = decor.decode(enc);
+  ok(back.scene === 'snow' && back.top === 'goat', '装扮编码可无损还原');
+  ok(decor.decode('zz').scene === 'lantern', '越界编码回落到默认');
+  ok(decor.decode('').scene === 'lantern' && decor.decode('a').scene === 'lantern', '空串/半截编码回落默认');
+
+  /* 渲染视图 */
+  const v = decor.view({ scene: 'porcelain', top: 'lantern' });
+  ok(v.sceneName === '青花瓷' && v.topName === '红灯笼', 'view 带出场景名与树顶名');
+  ok(/linear-gradient\(180deg/.test(v.bgStyle) && v.bgStyle.indexOf('#0c2233') >= 0, 'bgStyle 生成可用 CSS 渐变');
+  ok(typeof v.stars === 'number' && typeof v.ink === 'string', 'view 带星点数与文字色');
+
+  /* 引擎接线 */
+  const st5 = engine.blankTree();
+  ok(st5.decor && st5.decor.scene === 'lantern' && st5.decor.top === 'star', '新树自带默认装扮');
+  const dirty = engine.blankTree();
+  dirty.decor = { scene: 'xxx', top: 'yyy' };
+  engine.save(dirty);
+  ok(engine.load().decor.scene === 'lantern', 'load 会把脏装扮修正后再用');
+  engine.setDecor(engine.load(), { scene: 'cosmos', top: 'moon' });
+  ok(engine.load().decor.scene === 'cosmos' && engine.load().decor.top === 'moon', 'setDecor 落盘生效');
+
+  /* 页面接线 */
+  const appJson2 = JSON.parse(fs5.readFileSync(path5.join(root5, 'app.json'), 'utf8'));
+  ok(appJson2.pages.indexOf('pages/decorate/decorate') >= 0, '装扮页已注册');
+  const dW = fs5.readFileSync(path5.join(root5, 'pages/decorate/decorate.wxml'), 'utf8');
+  const dJ = fs5.readFileSync(path5.join(root5, 'pages/decorate/decorate.js'), 'utf8');
+  ok(dW.indexOf('bindtap="pickScene"') >= 0 && dW.indexOf('bindtap="pickTop"') >= 0, '场景与树顶都可点选');
+  ok(dW.indexOf('bindtap="doRandom"') >= 0 && /随机搭配/.test(dW), '有「随机搭配」');
+  ok(dW.indexOf('bindtap="useQuick"') >= 0 && /q-chip \{\{item\.sel/.test(dW), '树名只可从快捷词里单选');
+  ok(!/<input/.test(dW) && !/bindinput/.test(dW) && !/maxlength/.test(dW), '树名无自由输入框');
+  ok(/onName|nameLen/.test(dJ) === false && /quick: decor\.QUICK_NAMES\.map/.test(dJ), '装扮页无手改树名逻辑');
+  ok(/engine\.save\(st\)/.test(dJ) && /navigateBack/.test(dJ), '保存落盘并返回');
+
+  const homeW2 = fs5.readFileSync(path5.join(root5, 'pages/home/home.wxml'), 'utf8');
+  const homeJ2 = fs5.readFileSync(path5.join(root5, 'pages/home/home.js'), 'utf8');
+  const treeW2 = fs5.readFileSync(path5.join(root5, 'pages/tree/tree.wxml'), 'utf8');
+  const treeJ2 = fs5.readFileSync(path5.join(root5, 'pages/tree/tree.js'), 'utf8');
+  ok(/style="\{\{decorView\.bgStyle/.test(homeW2), '首页背景跟随场景');
+  ok(homeW2.indexOf('top-orn') >= 0 && homeW2.indexOf('🎨 装扮') >= 0, '首页有树顶挂件与「装扮」入口');
+  ok(/goDecorate/.test(homeJ2), '首页可跳装扮页');
+  ok(/&d=' \+ decor\.encode/.test(homeJ2), '分享链接带上装扮参数 d');
+  ok(/decor\.decode\(options && options\.d\)/.test(treeJ2) && /top-orn/.test(treeW2), '好友树页按链接还原场景与树顶');
+  ok(/bg: decor\.sceneByKey/.test(homeJ2) && /topperEmoji/.test(homeJ2), '存合影带上场景配色与树顶');
+
+  const mineW2 = fs5.readFileSync(path5.join(root5, 'pages/mine/mine.wxml'), 'utf8');
+  ok(/装扮我的树/.test(mineW2), '「我的」页有装扮入口');
+}
+
+console.log('\n== 15. clean 版：自由输入已全部移除 ==');
+{
+  const fs7 = require('fs');
+  const path7 = require('path');
+  const root7 = path7.join(__dirname, '..');
+  const wxmlFiles = [];
+  ['pages', 'components'].forEach(dir => {
+    (function walk(d) {
+      fs7.readdirSync(d).forEach(f => {
+        const p = path7.join(d, f);
+        if (fs7.statSync(p).isDirectory()) { walk(p); return; }
+        if (/\.wxml$/.test(f)) wxmlFiles.push(p);
+      });
+    })(path7.join(root7, dir));
+  });
+  const badWxml = wxmlFiles.filter(p => /<input\b|<textarea\b|bindinput=|bindblur=|type="nickname"/.test(fs7.readFileSync(p, 'utf8')));
+  ok(badWxml.length === 0, '全部 ' + wxmlFiles.length + ' 个 WXML 无输入控件（input/textarea/nickname）' + (badWxml.length ? '：' + badWxml.map(p => path7.basename(p)).join(',') : ''));
+
+  const jsFiles = [];
+  ['pages', 'components', 'utils'].forEach(dir => {
+    (function walk(d) {
+      fs7.readdirSync(d).forEach(f => {
+        const p = path7.join(d, f);
+        if (fs7.statSync(p).isDirectory()) { walk(p); return; }
+        if (/\.js$/.test(f)) jsFiles.push(p);
+      });
+    })(path7.join(root7, dir));
+  });
+  const badJs = jsFiles.filter(p => /editable:\s*true|setNickname/.test(fs7.readFileSync(p, 'utf8')));
+  ok(badJs.length === 0, '全部 ' + jsFiles.length + ' 个 JS 无可编辑弹窗 / 改昵称接口');
+
+  const homeW7 = fs7.readFileSync(path7.join(root7, 'pages/home/home.wxml'), 'utf8');
+  ok(homeW7.indexOf('catchtap="editName"') < 0 && homeW7.indexOf('✎') < 0, '首页树名不可点击修改');
+  const mineW7 = fs7.readFileSync(path7.join(root7, 'pages/mine/mine.wxml'), 'utf8');
+  ok(mineW7.indexOf('type="nickname"') < 0 && /class="nick"/.test(mineW7), '「我的」页昵称只读展示');
+  ok(CFG.DEFAULT_NICK === '新春访客' && CFG.DEFAULT_SIGN === '一位朋友', '固定昵称与固定署名已配置');
+
+  /* 预设池仍在，挂祝福仍可完成（不依赖输入） */
+  delete store['springTreeV1'];
+  const st7 = engine.load();
+  const r7 = engine.addWish(st7, { itemId: 'hongbao', text: lib.LINES[0], sign: CFG.DEFAULT_SIGN });
+  ok(r7.ok && st7.items[0].text === lib.LINES[0] && st7.items[0].sign === '一位朋友', '用预设祝福句 + 固定署名可正常挂上');
+}
+
+console.log('\n== 16. 无挂载提交入口（v1.2.0 合并版） ==');
+{
+  const fs8 = require('fs');
+  const path8 = require('path');
+  const root8 = path8.join(__dirname, '..');
+  const read = p => fs8.readFileSync(path8.join(root8, p), 'utf8');
+  const homeW = read('pages/home/home.wxml');
+  const homeJ = read('pages/home/home.js');
+  const treeW = read('pages/tree/tree.wxml');
+  const treeJ = read('pages/tree/tree.js');
+  const giveW = read('pages/give/give.wxml');
+  const giveJ = read('pages/give/give.js');
+
+  [homeW, treeW, giveW].forEach((w, i) => {
+    const name = ['首页', '好友树页', '送祝福页'][i];
+    ok(!/<input|<textarea|bindinput/.test(w), name + '无任何输入控件');
+    ok(!/挂 上 去|挂上去|挂个祝福|给 TA 挂|给TA挂|绑定提交/.test(w), name + '无「挂祝福/挂上去」提交入口文案');
+    ok(!/bind:submit|bind:needgold|<hang-panel[^>]*(onSubmit|onNeedGold)/.test(w), name + '不再向面板绑定提交事件');
+  });
+  ok(!/onSubmit|onNeedGold|addWish\(|showInterstitial|showRewarded|wishAdded|goldUnlock/.test(homeJ), '首页 JS 无提交/解锁/广告触发残留');
+  ok(!/onSubmit|given|_given|addWish\(|showInterstitial|ad\./i.test(treeJ), '好友树页 JS 无提交/送礼状态残留');
+  ok(treeW.indexOf('given') < 0 && treeW.indexOf('done-') < 0 && treeW.indexOf('把祝福送给') < 0, '好友树页无「已挂上去/送回祝福」区块');
+  ok(/wx:if="\{\{!soloMode\}\}"/.test(homeW) && /solo \? \[\] : engine\.inboxView/.test(homeJ), '单机模式隐藏邀请入口与收件箱数据');
+  ok(homeJ.indexOf('panelVisible: true') >= 0 && /openPanel\(\)[\s\S]{0,160}panelVisible: true/.test(homeJ), '打开面板仅切可见态');
+  ok(/goGive/.test(read('pages/mine/mine.js')) === false, '我的页无送祝福跳转残留');
+
+  /* 合并后只剩一份工程：.clean 之外不应再有同名副本被引用 */
+  ok(fs8.existsSync(path8.join(root8, 'utils/outbox.js')) === false && fs8.existsSync(path8.join(root8, 'utils/invite.js')) === false, '送祝福旧工具文件不存在');
 }
 
 console.log('');

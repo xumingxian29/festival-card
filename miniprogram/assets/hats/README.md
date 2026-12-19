@@ -12,6 +12,19 @@
 - 相框类：**256×256 满画布构图**，四边不要留内边距（会铺满整个头像）
 - 风格：与已有贴纸一致——圆润厚涂 + 1~2px 深色描边，红金主色
 
+## 一键压缩（自动找图，不用传路径）
+
+```bash
+node tests/compress-hats.js            # 自动扫描 output/、桌面、下载、图片、文档，挑最像素材的那堆
+node tests/compress-hats.js --watch    # 常驻监听：图一放进来就自动压，压完自己退出
+node tests/compress-hats.js --list     # 只看候选文件夹和打分，不动文件
+```
+
+- 文件名写 id（`fuzimao.webp`）、中文名（`福字帽.webp`）、`01_福字帽.webp` 都能识别
+- 自动 contain 到 256×256、居中、透明底，q0.82；单张超 200KB 自动降到 0.7/0.6/0.5
+- 同一批图只压一次（`--force` 可重压），结果写 `assets/hats/{id}.webp` + `tests/_hats-ids.json`
+
+
 ## 20 款清单
 
 | # | id | 文件名 | 名称 | 分类 | 默认行为 |

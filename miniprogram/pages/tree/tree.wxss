@@ -19,7 +19,10 @@
 }
 
 .tree-wrap { position: relative; width: 690rpx; height: 760rpx; margin: 20rpx auto 0; }
-.tree-img { width: 100%; height: 100%; }
+.tree-img {
+  width: 100%; height: 100%; border-radius: 26rpx;
+  box-shadow: 0 18rpx 46rpx rgba(0, 0, 0, .32);
+}
 .tree-fallback {
   position: absolute; left: 0; right: 0; bottom: 0; top: 0;
   display: flex; align-items: center; justify-content: center;
@@ -46,15 +49,30 @@
 .te-t { font-size: 28rpx; color: rgba(255, 233, 201, .85); }
 .te-s { margin-top: 8rpx; font-size: 22rpx; color: rgba(255, 226, 190, .5); }
 
-.stat { text-align: center; font-size: 24rpx; color: rgba(255, 233, 201, .7); }
 
-.done {
-  margin: 26rpx 46rpx 0; padding: 28rpx 24rpx;
-  background: rgba(255, 250, 240, .96); border-radius: 26rpx; text-align: center;
+/* 树顶挂件 */
+.top-orn {
+  position: absolute; left: 50%; top: 4%; transform: translateX(-50%);
+  font-size: 84rpx; line-height: 1; z-index: 3;
+  animation: ornFloat 2.8s ease-in-out infinite;
+  filter: drop-shadow(0 8rpx 16rpx rgba(0, 0, 0, .4));
 }
-.done-ico { font-size: 64rpx; line-height: 1.1; }
-.done-t { margin-top: 8rpx; font-size: 28rpx; font-weight: 700; color: #7c1d16; }
-.done-s { margin-top: 8rpx; font-size: 22rpx; color: #a8815a; }
+@keyframes ornFloat { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -10rpx); } }
+
+.stat { text-align: center; font-size: 24rpx; color: rgba(255, 233, 201, .7); }
+.stat-row { display: flex; align-items: center; justify-content: center; gap: 16rpx; padding: 0 20rpx; }
+.cam {
+  padding: 8rpx 22rpx; font-size: 22rpx; color: #ffd9a0;
+  background: rgba(0, 0, 0, .22); border: 2rpx solid rgba(255, 214, 160, .3);
+  border-radius: 99rpx;
+}
+.cam:active { background: rgba(0, 0, 0, .34); }
+
+/* 离屏画布：只用于生成合影 */
+.poster-cv {
+  position: fixed; left: -2000px; top: 0;
+  width: 750px; height: 1000px;
+}
 
 .btns { display: flex; gap: 20rpx; padding: 26rpx 46rpx 10rpx; }
 .btn-main {

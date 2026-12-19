@@ -4,7 +4,8 @@
     "pages/tree/tree",
     "pages/mine/mine",
     "pages/give/give",
-    "pages/hat/hat"
+    "pages/hat/hat",
+    "pages/decorate/decorate"
   ],
   "window": {
     "navigationBarTitleText": "新春挂福树",

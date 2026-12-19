@@ -7,6 +7,7 @@
 
 const CFG = require('./config.js');
 const { ITEMS, SLOTS, hasImg } = require('./library.js');
+const decor = require('./decor.js');
 
 const KEY_TREE = 'springTreeV1';
 const KEY_INBOX = 'springInboxV1';
@@ -24,9 +25,10 @@ function dayKey(d) {
 
 /* ---------- 开树时刻 ---------- */
 function openTime() { return _parse(CFG.OPEN_AT); }
-function isOpen() { return now().getTime() >= openTime().getTime(); }
+function isOpen() { return CFG.FORCE_OPEN ? true : now().getTime() >= openTime().getTime(); }
 /* 倒计时文案：还有 17 天 / 还有 3 小时 20 分 / 已开树 */
 function countdown() {
+  if (CFG.FORCE_OPEN) return { open: true, d: 0, h: 0, m: 0, text: '已开树' };
   const diff = openTime().getTime() - now().getTime();
   if (diff <= 0) return { open: true, d: 0, h: 0, m: 0, text: '已开树' };
   const d = Math.floor(diff / 86400000);
@@ -65,6 +67,13 @@ function cleanText(s, max) {
 }
 
 /* ---------- 本地状态 ---------- */
+function setDecor(state, d) {
+  const st = state || load();
+  st.decor = decor.normalize(d);
+  save(st);
+  return st;
+}
+
 function blankTree() {
   return {
     v: 1,
@@ -72,6 +81,7 @@ function blankTree() {
     owner: '',
     sign: '',
     items: [],
+    decor: decor.normalize(null),
     createdAt: Date.now(),
     openSeen: false
   };
@@ -81,6 +91,7 @@ function load() {
   try { s = wx.getStorageSync(KEY_TREE); } catch (e) { s = null; }
   if (!s || typeof s !== 'object' || !Array.isArray(s.items)) s = blankTree();
   if (!s.treeId) s.treeId = randId();
+  s.decor = decor.normalize(s.decor);
   return s;
 }
 function save(state) {
@@ -96,7 +107,7 @@ function addWish(state, payload) {
   if (st.items.length >= CFG.MAX_WISHES) return { ok: false, reason: '这棵树挂满啦', count: st.items.length };
   const text = cleanText(payload.text, CFG.MAX_TEXT);
   const sign = cleanText(payload.sign, CFG.MAX_SIGN);
-  if (!text) return { ok: false, reason: '写一句再挂上去吧', count: st.items.length };
+  if (!text) return { ok: false, reason: '先选一句祝福语吧', count: st.items.length };
   st.items.push({
     itemId: it.id,
     text: text,
@@ -154,9 +165,35 @@ function inboxView() {
       text: w.text,
       sign: w.sign || '一位朋友',
       at: w.at || 0,
+      read: !!w.read,
       hidden: !isOpen() && !w.isPrivate
     };
   });
+}
+
+/* 未读条数（拆信仪式用） */
+function unreadCount() {
+  return loadInbox().filter(w => !w.read).length;
+}
+
+/* 标记第 idx 封已拆开（本地） */
+function markInboxRead(idx) {
+  const a = loadInbox();
+  if (a[idx] && !a[idx].read) {
+    a[idx].read = 1;
+    a[idx].readAt = Date.now();
+    try { wx.setStorageSync(KEY_INBOX, a); } catch (e) {}
+  }
+  return a;
+}
+
+/* 记录「已看过开树」——用于只在第一次自动播放拆信仪式 */
+function markOpenSeen(state) {
+  const st = state || load();
+  if (st.openSeen) return st;
+  st.openSeen = true;
+  save(st);
+  return st;
 }
 
 /* ---------- 快照编解码（分享用） ----------
@@ -203,9 +240,9 @@ function unlockGold() {
 }
 
 module.exports = {
-  load, save, blankTree, addWish, slotView,
+  load, save, blankTree, setDecor, addWish, slotView,
   countdown, isOpen, openTime,
-  loadInbox, pushInbox, inboxView,
+  loadInbox, pushInbox, inboxView, unreadCount, markInboxRead, markOpenSeen,
   encodeSnapshot, decodeSnapshot, snapshotState,
   itemById, idxOf, cleanText, randPick, randId, dayKey,
   goldUnlocked, unlockGold,
